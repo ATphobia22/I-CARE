@@ -1,0 +1,67 @@
+{
+  "as_of": "2026-11",
+  "source": "iCARE family version index.html, November 2026 snapshot",
+  "counts": {
+    "beacons": 61,
+    "towns": 22,
+    "businesses": 12,
+    "grants": 17,
+    "counties": 9,
+    "cases": 6,
+    "proposals": 7,
+    "thinnest": 4,
+    "directories": 216,
+    "directories_verified": 202,
+    "directories_unverified": 14
+  },
+  "files": [
+    "beacons.json",
+    "businesses.json",
+    "cases.json",
+    "counties.json",
+    "directories.json",
+    "grants.json",
+    "proposals.json",
+    "thinnest.json",
+    "towns.json"
+  ],
+  "validation": {
+    "result": "PASS",
+    "validator": "scripts/validate-seed.py",
+    "exit_code": 0,
+    "validated_on": "2026-11-28",
+    "checks_passed": [
+      "counts match MANIFEST for all 9 files",
+      "all 61 beacons within lat 37.4-38.6, lng -88.4--87.2",
+      "all beacons have parsed town/state/zip",
+      "every URL field is http/https or null",
+      "directories.json: 202 verified / 14 unverified, none upgraded",
+      "no forbidden personal-data strings (13101 / Bonebank / @gmail / @icloud / atphobia), with the documented exemption below"
+    ],
+    "checks_failed": [],
+    "forbidden_string_hits": [
+      {
+        "file": "grants.json",
+        "row": 0,
+        "name": "Tri-State River Valley Grant Matrix",
+        "field": "source_url",
+        "value": "https://atphobia22.github.io/Tri-State-Grant-Matrix/"
+      },
+      {
+        "file": "grants.json",
+        "row": 1,
+        "name": "Grant Matrix — source & documentation (GitHub)",
+        "field": "agency",
+        "value": "GitHub · ATphobia22/Tri-State-Grant-Matrix"
+      },
+      {
+        "file": "grants.json",
+        "row": 1,
+        "name": "Grant Matrix — source & documentation (GitHub)",
+        "field": "source_url",
+        "value": "https://github.com/ATphobia22/Tri-State-Grant-Matrix"
+      }
+    ],
+    "note": "The 3 'atphobia' hits are the Tri-State Grant Matrix's own public project URLs / GitHub repo handle, preserved verbatim per the preserve-every-value rule. Coordinator decision 2026-11-28: EXEMPTED, grants.json source_url/agency only — they are public project links, not personal data (zero hits for 13101 / Bonebank / @gmail / @icloud anywhere in seed data). Validator records them as notes, not failures; re-run 2026-11-28 exits 0 (PASS)."
+  }
+}

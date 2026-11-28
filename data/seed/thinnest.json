@@ -1,0 +1,26 @@
+{
+  "provenance": {
+    "source": "iCARE family version index.html, November 2026 snapshot",
+    "as_of": "2026-11",
+    "source_url": null
+  },
+  "count": 4,
+  "rows": [
+    {
+      "name": "Enfield, IL",
+      "nearest_beacon_miles": 9.3
+    },
+    {
+      "name": "Crossville, IL",
+      "nearest_beacon_miles": 7.1
+    },
+    {
+      "name": "Equality, IL",
+      "nearest_beacon_miles": 6.5
+    },
+    {
+      "name": "Uniontown, KY",
+      "nearest_beacon_miles": 6.4
+    }
+  ]
+}

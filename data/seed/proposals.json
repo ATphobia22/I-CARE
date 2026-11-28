@@ -1,0 +1,59 @@
+{
+  "provenance": {
+    "source": "iCARE family version index.html, November 2026 snapshot",
+    "as_of": "2026-11",
+    "source_url": null
+  },
+  "count": 7,
+  "rows": [
+    {
+      "town": "Enfield",
+      "county": "White County, IL",
+      "concept": "East White County Beacon Hub",
+      "model": "One trusted building, four lights under one roof: a weekly food fill-up, a senior lunch day, a youth night, and a 211 / benefits sign-up desk — hosted by a church or the village, stocked through WADI and Tri-State Food Bank's mobile program.",
+      "why_here": "Enfield is the thinnest town on the map: the nearest mapped beacon is about 9.3 miles away in Carmi, and Enfield's own church pantry opens only on the 3rd Saturday, 8–10 a.m. — roughly two hours a month. A family that misses that window waits weeks."
+    },
+    {
+      "town": "Uniontown",
+      "county": "Union County, KY",
+      "concept": "Uniontown Hope Satellite",
+      "model": "A satellite of the proven Hope Center pattern: a small pantry + clothing closet + one free community meal a week, in a church hall in Uniontown, supplied by the county's existing food ministry.",
+      "why_here": "Uniontown has no mapped beacon of its own; the nearest is about 6.4 miles away in Morganfield. The county's Hope Center gives out an average of 240,000 pounds of food a year — but families without a car feel every mile."
+    },
+    {
+      "town": "Equality",
+      "county": "Gallatin County, IL",
+      "concept": "Gallatin Beacon Circuit — one hub, three spokes",
+      "model": "One circuit instead of three weak sites: Shawneetown's county pantry as the hub, with scheduled spoke days in Equality (pantry + welcome desk) and Ridgway (senior meal + youth afternoon), and a monthly mobile stop toward Omaha / New Haven.",
+      "why_here": "Gallatin is the valley's sparsest county: Equality's pantry opens Wednesdays 9–11 a.m. only. Distance — not willingness — is the enemy here; a circuit beats it without three buildings."
+    },
+    {
+      "town": "Sturgis",
+      "county": "Union County, KY",
+      "concept": "Sturgis Youth & Family Beacon",
+      "model": "An after-school and family anchor at the Sturgis Community Center with First Christian Church: homework and trades-mentoring afternoons, a recovery-peer welcome, and one family food day a month.",
+      "why_here": "Sturgis has a community center and a Main Street church but only two mapped beacons within 10 miles and no youth-purpose point of its own. When a town has a building and a church but no daily youth anchor, idle hours and isolation win by default."
+    },
+    {
+      "town": "Crossville",
+      "county": "White County, IL",
+      "concept": "Crossville Little Pantry + Mobile Market Stop",
+      "model": "The smallest franchise unit in the playbook: a 24/7 Little Free Pantry on a church or school lot (Feed Evansville's zero-barrier model), plus a monthly mobile grocery stop coordinated with We Love White County.",
+      "why_here": "Crossville's nearest mapped beacon is about 7.1 miles away, and it has no food point of its own — yet a church network already knows its families by name through the summer sack-lunch program. A little pantry costs almost nothing and never closes."
+    },
+    {
+      "town": "Norris City",
+      "county": "White County, IL",
+      "concept": "Second Light — Norris City Family Room",
+      "model": "A second light beside the Roads Church pantry: a family room with benefits sign-up help, a clothing closet, and a weekly welcome table, so one trip meets food, clothing, and paperwork needs together.",
+      "why_here": "Norris City has just one beacon within 10 miles. One light is a start — a franchise standard asks for depth, so no town depends on a single door staying open."
+    },
+    {
+      "town": "Oakland City",
+      "county": "Gibson County, IN",
+      "concept": "East Gibson Trades & Youth Beacon",
+      "model": "A trades-and-youth anchor built on the East Gibson Food Pantry and the public library: tool-lending, repair-help Saturdays, and mentoring that connects young people to the valley's durable work.",
+      "why_here": "Oakland City has two beacons within 10 miles and no youth-purpose point of its own — food is covered, purpose is thin. The next light here should be about work and belonging, not another pantry."
+    }
+  ]
+}

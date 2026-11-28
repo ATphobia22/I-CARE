@@ -1,0 +1,56 @@
+# iCARE full app — CI
+# NOTE: this workflow builds and tests the backend only. It does NOT deploy
+# to GitHub Pages. The Pages site (ATphobia22/I-CARE) is static-only and
+# serves the root index.html; this backend cannot run on Pages. Any Pages
+# deploy is a separate, static-only workflow in the I-CARE repo — never
+# add a backend deploy here.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Lint (ruff)
+        run: ruff check .
+
+      - name: Type check (mypy)
+        run: mypy backend
+
+      - name: Seed-data validation
+        run: python scripts/validate-seed.py
+
+      - name: Tests (pytest)
+        run: python -m pytest tests/ -q
+
+      - name: Secret scan (fail on committed secrets)
+        # Catches private keys, common API-key formats, and AWS keys.
+        # .env.example holds placeholders only and must never match.
+        run: |
+          ! grep -RInE \
+            -e '-----BEGIN (RSA |OPENSSH |EC |DSA |PGP )?PRIVATE KEY-----' \
+            -e 'sk-[A-Za-z0-9]{20,}' \
+            -e 'ghp_[A-Za-z0-9]{36}' \
+            -e 'github_pat_[A-Za-z0-9_]{22,}' \
+            -e 'AKIA[0-9A-Z]{16}' \
+            -e 'xox[baprs]-[A-Za-z0-9-]{10,}' \
+            --exclude-dir=.git --exclude-dir=__pycache__ --exclude='*.pyc' \
+            . || (echo 'SECRET SCAN FAILED: possible secret in repo (see match above)' && exit 1)
+
+      - name: Docker build (no push)
+        run: docker build -t icare-app:ci .
