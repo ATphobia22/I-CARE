@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>iCARE</title>
+<link rel="stylesheet" href="assets/hatch-maps.css">
+<!-- Interactive map control worker: HatchMaps (assets/hatch-maps.js, 1.3 MB MapLibre-based control that spawns its own Web Worker for tile/style rendering) + MapHelpers (assets/map_helpers.js). Both are the bundled copies from the map-runtime dist, loaded as classic scripts so MapHelpers.mountPlaceListMap can mount the interactive Beacons map (pins tap to cards, cards tap to pins) in the published page. Where a worker cannot run — e.g. the muse.ai owner sandbox — MapHelpers routes to onUnavailable and the page shows the stored static map of the same 61 places instead. -->
+<script src="assets/hatch-maps.js"></script>
+<script src="assets/map_helpers.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --bg:#fdf9f0; --surface:#ffffff; --surface2:#f6efe0; --ink:#22271f; --muted:#5c6656;
+  --line:#e2d9c4; --green:#1e4d33; --green2:#2c6e49; --gold:#a87e14; --gold-bg:#fbf0cd;
+  --red:#9b2c2c; --shadow:0 2px 10px rgba(30,50,35,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#131a15; --surface:#1c261f; --surface2:#243128; --ink:#eef2e8; --muted:#b3bfae;
+  --line:#35443a; --green:#7fc79b; --green2:#9adbb4; --gold:#e3b94e; --gold-bg:#3a331e; --shadow:0 2px 10px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.55;font-size:17px;padding-bottom:76px}
+@media(min-width:860px){ body{padding-bottom:24px} }
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2;margin:0}
+a{color:var(--green2)}
+button,[role="button"],select,input,textarea{font:inherit}
+button{min-height:44px;min-width:44px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 18px}
+/* Compact header — one row only */
+.topbar{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1060px;margin:0 auto;padding:6px 12px;display:flex;align-items:center;gap:8px;min-height:52px}
+.brand{font-family:Georgia,serif;font-weight:800;font-size:20px;letter-spacing:.02em;color:var(--ink);text-decoration:none;line-height:1;padding:6px 4px}
+.topbar-spacer{flex:1}
+.helpbtn{background:var(--red);color:#fff;text-decoration:none;font-weight:800;font-size:13.5px;line-height:1;padding:9px 11px;border-radius:999px;white-space:nowrap;min-height:36px;display:inline-flex;align-items:center}
+.helpbtn:hover{background:#7e2424}
+.menubtn{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-weight:800;font-size:14px;cursor:pointer;min-height:36px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.menubtn:hover{background:var(--surface2)}
+/* Slide-over menu */
+.menu-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60}
+.menu-drawer{position:fixed;top:0;right:0;bottom:0;width:min(320px,86vw);background:var(--surface);color:var(--ink);z-index:61;box-shadow:-12px 0 32px rgba(0,0,0,.28);padding:14px 16px calc(16px + env(safe-area-inset-bottom));overflow:auto;transform:translateX(0)}
+.menu-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.menu-drawer-head b{font-family:Georgia,serif;font-size:20px}
+.menu-close{background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:50%;width:40px;height:40px;min-width:40px;font-size:18px;cursor:pointer;line-height:1}
+.menu-drawer a.menu-link{display:flex;align-items:center;justify-content:space-between;text-decoration:none;color:var(--ink);font-weight:700;font-size:16px;padding:13px 10px;border-bottom:1px solid var(--line);border-radius:6px}
+.menu-drawer a.menu-link:hover{background:var(--surface2)}
+.menu-drawer a.menu-link.help-link{color:#fff;background:var(--red);border-bottom:0;margin-bottom:8px;padding:13px 12px}
+.hero{padding:14px 0 8px}
+.hero img{width:100%;height:auto;border-radius:14px;display:block;box-shadow:var(--shadow)}
+@media(max-width:640px){
+  .hero{padding-top:10px}
+  .hero img{height:200px;object-fit:cover}
+  .hero h1{font-size:30px}
+  .kicker{margin:14px 0 6px;font-size:12px}
+  .hero p.lede{font-size:16.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .hero .actions{margin:10px 0 4px;gap:8px}
+  .hero .actions .btn{padding:10px 14px;font-size:15px;min-height:44px}
+  .hero .note{font-size:13px;margin:6px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  section{padding:20px 0 4px}
+}
+.kicker{color:var(--gold);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:13px;margin:22px 0 8px}
+.hero h1{font-size:clamp(30px,6vw,46px);max-width:18em}
+.hero p.lede{font-size:19px;color:var(--muted);max-width:44em;margin:14px 0 0}
+section{padding:34px 0 6px}
+section h2{font-size:clamp(24px,4.5vw,32px);margin-bottom:8px}
+section .sub{color:var(--muted);max-width:46em;margin:0 0 18px}
+.grid{display:grid;gap:14px}
+@media(min-width:720px){ .grid.c3{grid-template-columns:repeat(3,1fr)} .grid.c2{grid-template-columns:repeat(2,1fr)} }
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow)}
+.card h3{font-size:19px;margin-bottom:6px}
+.card p{margin:6px 0;color:var(--muted);font-size:16px}
+.card p strong{color:var(--ink)}
+.card ul{margin:6px 0;padding-left:20px;color:var(--muted);font-size:16px}
+.card li{margin:4px 0}
+.trait{border-top:5px solid var(--gold)}
+.scoreboard{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0}
+@media(min-width:720px){ .scoreboard{grid-template-columns:repeat(4,1fr)} }
+.stat{background:var(--green);color:#fff;border-radius:12px;padding:16px;text-align:center}
+@media (prefers-color-scheme: dark){ .stat{background:#24543a} }
+.stat b{display:block;font-size:32px;font-family:Georgia,serif}
+.stat span{font-size:14px;opacity:.92}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.controls .lbl{font-weight:700}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1d1a08}
+.townrow{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:baseline;flex-wrap:wrap}
+.townrow:last-child{border-bottom:0}
+.badge{font-size:13px;font-weight:800;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.badge.gap{background:#f8d7d7;color:#7a1d1d}
+.badge.thin{background:var(--gold-bg);color:var(--gold)}
+.badge.ok{background:#d9efdd;color:#1e4d33}
+.badge.neg{background:#f8d7d7;color:#7a1d1d}
+@media (prefers-color-scheme: dark){ .badge.gap,.badge.neg{background:#4a2323;color:#ffb4b4} .badge.ok{background:#23402c;color:#a9e6bb} }
+input[type="search"],select,textarea,input[type="text"]{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);color:var(--ink);width:100%}
+textarea{min-height:110px}
+.filters{display:grid;gap:10px;margin-bottom:14px}
+@media(min-width:720px){ .filters{grid-template-columns:2fr 1fr 1fr} }
+.tag{display:inline-block;font-size:12.5px;font-weight:700;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:3px 9px;margin:2px 3px 2px 0;color:var(--muted)}
+.beacon p{margin:4px 0}
+.hidden{display:none!important}
+.split{display:grid;gap:14px}
+@media(min-width:720px){ .split{grid-template-columns:1fr 1fr} }
+.list{margin:8px 0;padding-left:20px;color:var(--muted)} .list li{margin:5px 0}
+.quote{background:var(--surface2);border-radius:12px;padding:22px;font-family:Georgia,serif;font-size:19px}
+.quote p{margin:0 0 10px}
+.btn{display:inline-block;background:var(--green);color:#fff;text-decoration:none;font-weight:700;border:0;border-radius:10px;padding:12px 20px;cursor:pointer;min-height:44px}
+@media (prefers-color-scheme: dark){ .btn{background:#24543a} }
+.btn.gold{background:var(--gold);color:#1d1a08}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn.small{padding:8px 14px;min-height:44px;font-size:15px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 30px;color:var(--muted);font-size:14.5px}
+.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
+.bottombar a{text-decoration:none;color:var(--ink);font-size:11.5px;font-weight:700;text-align:center;padding:6px 6px;border-radius:8px;min-width:52px;min-height:48px}
+.bottombar span{display:block;font-size:17px;line-height:1.1}
+@media(min-width:860px){ .bottombar{display:none} }
+.stars{color:var(--gold);letter-spacing:2px;font-size:15px}
+.note{font-size:14px;color:var(--muted);font-style:italic}
+.beaconmap{height:380px;border-radius:12px;border:1px solid var(--line);overflow:hidden;background:var(--surface2);margin-bottom:10px}
+.beaconmap-fallback img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
+.pin{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9999px;background:var(--green);color:#fff;font-size:12px;font-weight:700;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.pin--on{background:var(--gold);color:#1d1a08}
+.map-selected{outline:3px solid var(--gold);outline-offset:-3px}
+.pinnum{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;font-size:12px;font-weight:800;margin-right:8px;vertical-align:2px;font-family:-apple-system,sans-serif}
+/* Collapsible corner player — 56px when closed */
+.player-dock{position:fixed;right:12px;bottom:12px;z-index:45;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+@media(max-width:859px){ .player-dock{bottom:72px;right:10px} }
+.player-fab{width:56px;height:56px;min-width:56px;min-height:56px;border-radius:50%;border:2px solid #fff;background:var(--green);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;padding:0;position:relative}
+@media (prefers-color-scheme: dark){ .player-fab{background:#24543a} }
+.player-fab .fab-dot{position:absolute;right:2px;bottom:2px;width:16px;height:16px;border-radius:50%;background:var(--gold);color:#1d1a08;font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:900;border:1.5px solid #fff;line-height:1}
+.player-title-bubble{background:var(--green);color:#fff;font-size:13px;font-weight:700;padding:7px 11px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.3);white-space:nowrap}
+@media (prefers-color-scheme: dark){ .player-title-bubble{background:#24543a} }
+.playerbar{width:302px;max-width:calc(100vw - 24px);background:var(--green);color:#fff;display:flex;align-items:center;gap:6px 8px;padding:10px 12px;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.35);flex-wrap:wrap}
+@media (prefers-color-scheme: dark){ .playerbar{background:#173b27} }
+.playerbar .pp{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:0;background:var(--gold);color:#1d1a08;font-size:18px;cursor:pointer}
+.playerbar .meta{min-width:0;flex:1 1 auto}
+.playerbar .meta b{display:block;font-family:Georgia,serif;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.playerbar .meta span{font-size:12.5px;opacity:.9;white-space:nowrap}
+.playerbar input[type="range"]{accent-color:var(--gold)}
+.playerbar .prog{flex:1 1 100%;min-width:60px;order:5}
+.playerbar .vol{width:70px;order:6}
+.playerbar #muteBtn{order:7}
+.playerbar #loopBtn{order:8}
+.playerbar a.dl{order:3}
+.playerbar .collapse-btn{order:9;background:transparent;border:1px solid rgba(255,255,255,.55);color:#fff;border-radius:50%;width:36px;height:36px;min-width:36px;min-height:36px;font-size:16px;cursor:pointer;line-height:1;padding:0}
+.playerbar .pbtn{background:transparent;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;padding:8px 12px;font-weight:700;cursor:pointer;font-size:13.5px;white-space:nowrap}
+.playerbar .pbtn[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1d1a08}
+.playerbar a.dl{background:#fff;color:#173b27;border-radius:999px;padding:10px 14px;font-weight:800;text-decoration:none;font-size:13.5px;white-space:nowrap}
+.dimbar{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:3px 0 8px}
+.dimbar i{display:block;height:100%;background:var(--green2)}
+.kv{font-size:14.5px;color:var(--muted)}
+details.card summary{cursor:pointer;font-family:Georgia,serif;font-size:19px;font-weight:700;min-height:44px}
+.skip{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;background:var(--gold);color:#1d1a08;font-weight:800}
+.skip:focus{position:fixed;top:8px;left:8px;width:auto;height:auto;overflow:visible;clip:auto;clip-path:none;padding:10px 16px;z-index:100;border-radius:8px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#main" aria-label="iCARE — back to top">iCARE</a>
+    <span class="topbar-spacer"></span>
+    <a class="helpbtn" href="#help" aria-label="Help now — call 911, 988, or 211">☎ Help 911 · 988 · 211</a>
+    <button class="menubtn" type="button" id="menuBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="siteMenu">☰ Menu</button>
+  </div>
+</header>
+<div class="menu-backdrop hidden" id="menuBackdrop"></div>
+<nav class="menu-drawer hidden" id="siteMenu" role="dialog" aria-modal="true" aria-label="All sections">
+  <div class="menu-drawer-head"><b>iCARE</b><button class="menu-close" type="button" id="menuClose" aria-label="Close menu">✕</button></div>
+  <a class="menu-link help-link" href="#help">☎ Help now — 911 · 988 · 211 <span aria-hidden="true">›</span></a>
+  <a class="menu-link" href="#franchise">Franchise of Grace <span aria-hidden="true">›</span></a>
+  <a class="menu-link" href="#watch">Crisis Watch <span aria-hidden="true">›</span></a>
+  <a class="menu-link" href="#goodnews">Good News <span aria-hidden="true">›</span></a>
+  <a class="menu-link" href="#beacons">Beacons <span aria-hidden="true">›</span></a>
+  <a class="menu-link" href="#coverage">Coverage <span aria-hidden="true">›</span></a>
+  <a class="menu-link" href="#businesses">Businesses <span aria-hidden="true">›</span></a>
+  <a class="menu-link" href="#grants">Grants <span aria-hidden="true">›</span></a>
+  <a class="menu-link" href="#help">Help &amp; Services <span aria-hidden="true">›</span></a>
+  <a class="menu-link" href="#neighbors">Neighbors <span aria-hidden="true">›</span></a>
+  <a class="menu-link" href="#library">Library <span aria-hidden="true">›</span></a>
+  <a class="menu-link" href="#documents">Documents <span aria-hidden="true">›</span></a>
+  <a class="menu-link" href="#family">For Our Family <span aria-hidden="true">›</span></a>
+</nav>
+
+<main id="main">
+<div class="wrap hero">
+  <img src="assets/hero.webp" alt="Painted view of a river town at golden hour — a church, a food pantry, farm fields, and neighbors sharing a meal by the Ohio–Wabash confluence" width="1920" height="1080">
+  <p class="kicker">iCARE · Tri-State River Valley</p>
+  <h1>If we are all God's children, then it's important to act like it.</h1>
+  <p class="lede">This is iCARE — everything from the family version and the full personal iCARE in one shareable place: the Franchise of Grace, all 61 beacons, coverage for 22 towns, business impact analyses, grants &amp; funding, help &amp; services, the evidence library, and the Document Center. And it carries Anthony's song, <strong>“Oak Grove Mercy,”</strong> playing in the background while you read. It doesn't matter what belief you hold or what you call your God: we have all felt love, joy, sadness, anger, confusion, loneliness, being left out, not good enough, thrown away, not worthy, and worry — without saying a word, we know what that looks like and what it feels like. So we answer it the same way: in person, close to home.</p>
+  <div class="actions">
+    <button class="btn gold" type="button" id="heroPlay" style="font-size:18px;padding:14px 26px">▶ Play “Oak Grove Mercy”</button>
+    <a class="btn ghost" href="assets/oak-grove-mercy.mp3" download="Oak_Grove_Mercy.mp3">⬇ Download the song (MP3)</a>
+  </div>
+  <p class="note">Tap Play and “Oak Grove Mercy” keeps playing while you read. The small round button in the corner is the player — tap it to open the full controls, tap ✕ to tuck it away again. It keeps playing either way.</p>
+</div>
+
+<!-- FRANCHISE OF GRACE -->
+<section id="franchise"><div class="wrap">
+  <h2>The Franchise of Grace</h2>
+  <p class="sub">A Fortune 500 company doesn't <em>hope</em> a store shows up. It <strong>requires</strong> so many locations within so many miles, in every territory — or that territory doesn't count as covered. We treat God's Love, Grace, and Mercy the same way.</p>
+  <div class="grid c3">
+    <div class="card trait"><h3>Love</h3><p>Carried by food banks, free pantries, community tables, and neighbors who show up with groceries before they're asked.</p></div>
+    <div class="card trait"><h3>Grace</h3><p>Carried by second-chance employers, recovery coaches, churches with open doors, and anyone who treats a mistake as a chapter — not the whole story.</p></div>
+    <div class="card trait"><h3>Mercy</h3><p>Carried by shelters, benevolence funds, clinics, and the person who sits with someone in the worst week of their life and stays.</p></div>
+  </div>
+  <div class="scoreboard" aria-label="Tri-State scoreboard">
+    <div class="stat"><b>61</b><span>verified places mapped as beacons</span></div>
+    <div class="stat"><b>22</b><span>towns tracked for coverage</span></div>
+    <div class="stat"><b>9</b><span>counties — Indiana, Kentucky &amp; Illinois</span></div>
+    <div class="stat"><b>12</b><span>businesses given a full impact analysis</span></div>
+  </div>
+  <div class="card">
+    <h3>Set the standard — and see who it leaves out</h3>
+    <p>Pick a reach. A town <strong>meets the standard</strong> if its nearest beacon is within that many miles. These are the four thinnest towns in the valley right now:</p>
+    <div class="controls">
+      <span class="lbl" id="reachLbl">No one should be more than:</span>
+      <div class="seg" role="group" aria-labelledby="reachLbl">
+        <button type="button" data-reach="5" aria-pressed="false">5 miles</button>
+        <button type="button" data-reach="10" aria-pressed="true">10 miles</button>
+        <button type="button" data-reach="15" aria-pressed="false">15 miles</button>
+      </div>
+    </div>
+    <div id="townList"></div>
+    <p id="reachSummary" style="font-weight:700;margin:12px 0 2px"></p>
+    <p class="note">Distances are computed from the 61 mapped beacons in the full iCARE (November 2026 snapshot). At a 5-mile standard, all four towns are gaps. That is exactly what a franchise plan is for: it names the next places to plant light, in order.</p>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Why a different approach?</h3>
+    <p>The internet gives everyone access to so much knowledge — and yet so much negativity spawns from it: fast, faceless, and everywhere at once. You can't out-scroll that. But a beacon works the opposite way — <strong>slow, local, face-to-face, in person</strong>. You out-positive the negative the way a franchise covers a territory: deliberately, mile by mile, until no one in the valley is far from help, hope, or a kind word. Our aim is simple: put so much positive energy out that there's nothing left to cover but the good.</p>
+  </div>
+</div></section>
+
+<!-- CRISIS WATCH -->
+<section id="watch"><div class="wrap">
+  <h2>Crisis Watch — How the Full iCARE Reads a Hard Story</h2>
+  <p class="sub">In Anthony's personal iCARE, a daily scan reads regional news and scores each story across five dimensions — Financial, Psychological / Emotional, Physical, Vocational, and Spiritual — and across three horizons: right now, the long term, and the generational echo. This family edition is a November 2026 snapshot, so the live scan stays in the personal app; what carries over is the way of reading, and the rule that comes first:</p>
+  <div class="quote">
+    <p>“A mistake is not a person's whole story.”</p>
+    <p style="font-size:16px;font-family:-apple-system,sans-serif">That's <strong>Forgiveness — and being forgiven</strong> — built into every iCARE report. When someone has made a mistake, we lead with what heals, restores, and helps next. Not with their face and what they did. God's love, His mercy, and all His grace are for everyone.</p>
+  </div>
+  <div class="grid c3" style="margin-top:14px">
+    <div class="card"><h3>Right now — the first 24–72 hours</h3><p>Who is hurting, what do they need first, and which beacon is closest? Food, shelter, safety, and a person who shows up.</p></div>
+    <div class="card"><h3>The long term</h3><p>What does this do to a family's work, health, and hope over the next year — and what help actually changes that path?</p></div>
+    <div class="card"><h3>The generational echo</h3><p>What will the children carry from this — fear or trust, shame or belonging? The library below shows how that echo has worked in real history.</p></div>
+  </div>
+</div></section>
+
+<!-- GOOD NEWS -->
+<section id="goodnews"><div class="wrap">
+  <h2>Positive News First</h2>
+  <p class="sub">Celebration isn't an afterthought here — it leads. These are real good-news stories gathered for iCARE from across the valley.</p>
+  <div class="grid c3">
+    <div class="card"><h3>Operation Share — Mt. Carmel, IL</h3><p>Neighbors in Wabash County rallying together in a community fundraiser to share food and help with families who need it — the valley taking care of its own, out loud.</p></div>
+    <div class="card"><h3>11,846 volunteer hours</h3><p>That's how much time volunteers gave through <strong>Tri-State Food Bank</strong> — thousands of ordinary people choosing, hour by hour, to be somebody else's good news.</p></div>
+    <div class="card"><h3>Workplace giving, rounded up</h3><p>Local employees rounding up and giving from their own paychecks to help neighbors — small amounts, given together, adding up to real help.</p></div>
+  </div>
+</div></section>
+
+<!-- BEACONS -->
+<section id="beacons"><div class="wrap">
+  <h2>Beacons of Light — All 61</h2>
+  <p class="sub">Every verified beacon from the full iCARE: churches, food programs, shelters, libraries, senior centers, and community agencies across all nine counties. Search or filter — and if you visit one, thank them, volunteer, or bring a neighbor who needs them.</p>
+  <div id="beaconMap" class="beaconmap" role="img" aria-label="Interactive map of all 61 beacons of light across the Tri-State River Valley — tap a numbered pin to find its beacon in the list below"></div>
+  <figure id="beaconMapFallback" class="beaconmap-fallback hidden" style="margin:0 0 14px">
+    <img src="assets/beacons-map.png" alt="Map of the Tri-State River Valley with all 61 beacon locations pinned — Mount Vernon, Evansville, Henderson, Carmi, Princeton, Boonville, Morganfield, Shawneetown and more" width="1000" height="625">
+    <figcaption class="note" style="margin-top:4px"><a href="https://www.facebook.com/maps/attribution_terms" target="_blank" rel="noopener">© OpenStreetMap contributors, Map Data Legal Notices</a></figcaption>
+  </figure>
+  <p class="note" style="margin:0 0 14px">Tap a numbered pin on the map — or tap a beacon card below — and the two find each other. The numbers on the pins match the numbers on the cards.</p>
+  <div class="filters">
+    <input type="search" id="bSearch" placeholder="Search beacons — try “food”, “Henderson”, “library”…" aria-label="Search beacons">
+    <select id="bCat" aria-label="Filter by kind"><option value="">All kinds</option></select>
+    <select id="bCounty" aria-label="Filter by county"><option value="">All counties</option></select>
+  </div>
+  <div class="grid c2" id="beaconGrid"></div>
+  <p class="sub hidden" id="beaconNone">No beacons match that search — try a shorter word, or clear the filters.</p>
+  <p class="note" id="beaconCount" style="margin-top:10px"></p>
+  <p class="note">The full 61-beacon directory from the personal iCARE, November 2026 snapshot. Call 211 or the place itself to confirm hours before you go.</p>
+</div></section>
+
+<!-- COVERAGE -->
+<section id="coverage"><div class="wrap">
+  <h2>Coverage &amp; New Sites — Where the Light Is Thin</h2>
+  <p class="sub">All 22 tracked towns, with the nearest beacon and how many beacons sit within 10 miles — computed from the mapped beacon locations. Then the seven franchise-style planting plans, ranked by impact per mile.</p>
+  <div class="card"><h3>All 22 towns</h3><div id="allTowns"></div>
+  <p class="note">Status at a 10-mile standard: Covered = a beacon in town or within about a mile · Thin = nearest beacon 1–5 miles · Gap = more than 5 miles to the nearest beacon.</p></div>
+  <h3 style="font-family:Georgia,serif;font-size:22px;margin:22px 0 10px">The seven next franchise sites</h3>
+  <div class="grid c2" id="proposalGrid"></div>
+</div></section>
+
+<!-- BUSINESSES -->
+<section id="businesses"><div class="wrap">
+  <h2>Business Impact — the Lighthouse Test</h2>
+  <p class="sub">All 12 businesses analyzed in the full iCARE, scored on the same five dimensions as crisis reports, with a separate <strong>lighthouse score</strong>: does this place, just by being there, lift the people around it? Negative-output points are shown honestly too — not to shame anyone, but to see where light is outnumbered, so the answer can be more positive places nearby.</p>
+  <div class="grid c2" id="bizGrid"></div>
+  <p class="note">Scores are iCARE's editorial assessment of each business's type and public offer — not reviews of the owners.</p>
+</div></section>
+
+<!-- GRANTS -->
+<section id="grants"><div class="wrap">
+  <h2>Grants &amp; Funding</h2>
+  <p class="sub">The funding doors from the full iCARE, led by Anthony's own <strong>Tri-State River Valley Grant Matrix</strong> — 101 curated funding pathways across the nine counties, with a project-packet drafter and a cost-share model. Always confirm eligibility and deadlines in the current official notice (the NOFO) before applying.</p>
+  <div class="grid c2" id="grantGrid"></div>
+  <div class="card" style="margin-top:14px"><h3>How a grant moves — the four stages</h3>
+  <ul class="list">
+    <li><strong>Prospects</strong> — programs that might fit. Save them, read the official notice, note the deadline.</li>
+    <li><strong>Pre-Qualification</strong> — check eligibility, match, and registration before writing a word.</li>
+    <li><strong>Drafting &amp; Engineering</strong> — build the packet: need, scope, budget, cost-share, exhibits, local approvals. The Document Center below can draft the packet.</li>
+    <li><strong>Submitted</strong> — filed through the awarding agency's own system, always.</li>
+  </ul>
+  <p><strong>Stay safe:</strong> real grants never ask you to pay a fee to apply or to wire money. If someone does, it's a scam — hang up and call the agency's published number.</p></div>
+</div></section>
+
+<!-- HELP -->
+<section id="help"><div class="wrap">
+  <h2>Help &amp; Services — One Front Door per State</h2>
+  <p class="sub">Need help right now? <a href="tel:911"><strong>Emergency — 911</strong></a> · <a href="tel:988"><strong>Crisis &amp; suicide help — 988</strong></a> · <a href="tel:211"><strong>Food, rent &amp; local help — 211</strong></a>. Official programs, in plain language. When you don't know where to start, start with 211 — free, confidential, and it knows the local doors in all three states.</p>
+  <div class="grid c3">
+    <div class="card"><h3>Indiana</h3><p><strong>FSSA Benefits Portal</strong> — SNAP, TANF &amp; Medicaid applications and case management. <strong>CAPE</strong> (Community Action) carries energy, housing, and family help across Posey, Gibson, and Vanderburgh. Township trustees carry local poor relief — it stays in its own township by law, so ask 211 for yours.</p></div>
+    <div class="card"><h3>Kentucky</h3><p><strong>Audubon Area Community Services</strong> — LIHEAP energy help, Head Start, and emergency food and shelter for the Henderson area. <strong>Henderson Christian Community Outreach</strong> — utility, rent, food, dental, and prescription help. Kentucky's DLG runs CDBG for community projects.</p></div>
+    <div class="card"><h3>Illinois</h3><p><strong>WADI (Wabash Area Development)</strong> — the Illinois side's community-action agency: rental, food, energy, employment training, and temporary shelter help from Shawneetown, Mt. Carmel, and Carmi. <strong>Help Illinois Families</strong> — LIHEAP &amp; community services. <strong>Egyptian Health Department</strong> — clinics in Carmi, Ridgway, and Shawneetown.</p></div>
+  </div>
+</div></section>
+
+<!-- NEIGHBORS -->
+<section id="neighbors"><div class="wrap">
+  <h2>Neighbors Across Borders — All Nine Counties</h2>
+  <p class="sub">Posey, Vanderburgh, Warrick, and Gibson in Indiana. Henderson and Union in Kentucky. White, Wabash, and Gallatin in Illinois. Same river, same valley, same neighbors. A state line is a fact — it is not a reason not to help. Tap a county to see what it's doing and what it needs, from its own official sites.</p>
+  <div class="split">
+    <div class="card"><h3>What crosses any border today</h3>
+      <ul class="list"><li>Food, groceries, and a ride to get them</li><li>Volunteers, prayers, and presence</li><li>Information — who helps, where, and when</li><li>Planning together before the next flood or hard season</li><li>Celebration — showing up for each other's good news</li></ul></div>
+    <div class="card"><h3>What has to stay home — so we walk people to the right door</h3>
+      <ul class="list"><li>SNAP, township relief, and LIHEAP dollars follow state and county rules</li><li>Some grants (like CDBG) are tied to the place that received them</li><li>So instead of pretending the border isn't there, a beacon <strong>refers and accompanies</strong> — it walks a neighbor to the right office in the right county, and stays in their corner</li></ul></div>
+  </div>
+  <div id="countyList" style="margin-top:14px;display:grid;gap:14px"></div>
+  <div class="card" style="margin-top:14px"><h3>Already crossing the river</h3>
+  <p><strong>WADI</strong> serves the Illinois side from Shawneetown, Mt. Carmel, and Carmi. <strong>Audubon Area Community Services</strong> carries help in Henderson. On the Indiana side, recovery help already crosses county lines — peer coaches, free naloxone, rides, and bus passes across Gibson, Warrick, Posey, and Vanderburgh. Evansville's food-security partners answered a SNAP scare with 15 Free Little Pantries and a pop-up grocery. The pattern is proven. It just needs more of us.</p></div>
+</div></section>
+
+<!-- LIBRARY -->
+<section id="library"><div class="wrap">
+  <h2>Historical Evidence Library</h2>
+  <p class="sub">Six case files from the full iCARE. Each is scored with a Generational Integrity (GI) score out of 100 — lower means the crisis cut deeper into the next generation — with the diagnosis iCARE recorded. The lesson repeats: what a community plants during a crisis is what its grandchildren live in.</p>
+  <div class="grid c2" id="caseGrid"></div>
+</div></section>
+
+<!-- DOCUMENTS -->
+<section id="documents"><div class="wrap">
+  <h2>Document Center — PDF &amp; Word, Made on This Page</h2>
+  <p class="sub">Pick a document, then download it as a real <strong>PDF</strong>, an editable <strong>Word (.doc)</strong> file, or plain text. Everything is generated right here from the lists on this page — nothing is uploaded anywhere. Or write your own letter, flyer, thank-you note, or signup sheet below.</p>
+  <div class="card">
+    <h3>Ready-made documents</h3>
+    <div class="filters" style="grid-template-columns:1fr">
+      <select id="docType" aria-label="Choose a document">
+        <option value="pocket">Family pocket guide — help numbers &amp; how to be a beacon</option>
+        <option value="beacons">Beacon directory — all 61 beacons</option>
+        <option value="coverage">Franchise of Grace — coverage &amp; planting plan (22 towns, 7 sites)</option>
+        <option value="business">Business impact summary — all 12 analyses</option>
+        <option value="grants">Grants &amp; funding directory</option>
+        <option value="counties">County briefs — what each county is doing &amp; needs</option>
+        <option value="library">Evidence library — the six case files</option>
+      </select>
+    </div>
+    <div class="actions">
+      <button class="btn gold" type="button" id="docPdf">Download PDF</button>
+      <button class="btn" type="button" id="docWord">Download Word (.doc)</button>
+      <button class="btn ghost" type="button" id="docTxt">Download text (.txt)</button>
+    </div>
+    <h3 style="margin-top:20px">Write your own</h3>
+    <div class="filters" style="grid-template-columns:1fr">
+      <input type="text" id="freeTitle" placeholder="Title — e.g. Thank-you note to a beacon, Pantry signup sheet, Prayer card…" aria-label="Your document title">
+      <textarea id="freeBody" placeholder="Write it here — a letter, a flyer, a note of thanks, a list. It becomes the body of your document." aria-label="Your document text"></textarea>
+    </div>
+    <div class="actions">
+      <button class="btn gold" type="button" id="freePdf">My document as PDF</button>
+      <button class="btn" type="button" id="freeWord">My document as Word (.doc)</button>
+      <button class="btn ghost" type="button" id="freeTxt">My document as text (.txt)</button>
+    </div>
+    <p class="note" id="docMsg" role="status"></p>
+  </div>
+</div></section>
+
+<!-- FAMILY -->
+<section id="family"><div class="wrap">
+  <h2>For Our Family — How to Be a Beacon This Week</h2>
+  <p class="sub">You don't need a building or a budget to be a franchise of grace. You need a mile, and a neighbor in it.</p>
+  <div class="grid c3">
+    <div class="card"><h3>1 · Notice</h3><p>Who within a few miles of you is lonely, left out, or quietly struggling? We all know what that looks like — we've all felt it.</p></div>
+    <div class="card"><h3>2 · Show up in person</h3><p>A meal, a ride, a visit, a kind word at the door. Slow and face-to-face beats fast and faceless, every time.</p></div>
+    <div class="card"><h3>3 · Forgive, and say so</h3><p>Don't let a mistake be someone's whole story — including your own. Forgiveness and being forgiven is the whole point.</p></div>
+    <div class="card"><h3>4 · Connect them to a beacon</h3><p>Use the list above, or call <a href="tel:211"><strong>211</strong></a> — free, confidential, and it knows the local doors in all three states.</p></div>
+    <div class="card"><h3>5 · Share the good news</h3><p>When you see kindness, a recovery, an opening, a neighbor helping a neighbor — pass <em>that</em> along. Celebration is contagious too.</p></div>
+    <div class="card"><h3>6 · Tell us what you find</h3><p>A new pantry, a church program, a business that's a lighthouse — tell the family, and it can be added to iCARE so the map keeps growing.</p></div>
+  </div>
+  <div class="actions">
+    <button class="btn gold" type="button" id="dlGuide">Download the family pocket guide (.txt)</button>
+    <button class="btn ghost" type="button" id="dlBeacons">Download the beacon list (.txt)</button>
+    <a class="btn" href="assets/oak-grove-mercy.mp3" download="Oak_Grove_Mercy.mp3">Download “Oak Grove Mercy” (MP3)</a>
+  </div>
+  <p class="note">Downloads are made right here on this page, from the lists above.</p>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p><strong>iCARE.</strong> A shareable copy of the iCARE project for the Tri-State River Valley (Mount Vernon 47620 and the nine counties around the Ohio–Wabash confluence), made to pass around the family. It combines the family version with the standing content of the full personal iCARE — crisis watch method, 61 beacons, 22-town coverage, 12 business analyses, grants &amp; funding, county briefs, and the evidence library — as a labeled November 2026 snapshot. The personal iCARE keeps the live daily scan and saved entries. Background song: “Oak Grove Mercy” by Anthony Tucker (atphobia82), used with his permission — it's his song. If a detail matters — hours, eligibility, a phone number — call 211 or the organization to confirm before you go.</p>
+  <p>Emergency 911 · Crisis help 988 · Local help 211 — all free, all day, every day.</p>
+</div></footer>
+
+<nav class="bottombar" aria-label="Quick sections">
+  <a href="#help"><span aria-hidden="true">☎</span>Help</a>
+  <a href="#franchise"><span aria-hidden="true">✦</span>Grace</a>
+  <a href="#beacons"><span aria-hidden="true">✺</span>Beacons</a>
+  <a href="#coverage"><span aria-hidden="true">◎</span>Coverage</a>
+  <a href="#documents"><span aria-hidden="true">▤</span>Docs</a>
+  <a href="#family"><span aria-hidden="true">♥</span>Family</a>
+</nav>
+
+<div class="player-dock" id="playerDock">
+  <div class="player-title-bubble hidden" id="playerBubble" role="status">♪ Oak Grove Mercy — Anthony Tucker</div>
+  <div class="playerbar hidden" id="playerPanel" role="region" aria-label="Song player — Oak Grove Mercy">
+    <button class="pp" type="button" id="ppBtn" aria-label="Play Oak Grove Mercy">▶</button>
+    <div class="meta"><b>Oak Grove Mercy</b><span id="ptime">Anthony Tucker · 0:00 / 0:00</span></div>
+    <button class="collapse-btn" type="button" id="playerCollapse" aria-label="Collapse player">✕</button>
+    <input class="prog" type="range" id="prog" min="0" max="100" value="0" step="0.1" aria-label="Song position">
+    <input class="vol" type="range" id="vol" min="0" max="1" value="0.5" step="0.05" aria-label="Volume">
+    <button class="pbtn" type="button" id="muteBtn" aria-pressed="false">Mute</button>
+    <button class="pbtn" type="button" id="loopBtn" aria-pressed="true">Loop on</button>
+    <a class="dl" href="assets/oak-grove-mercy.mp3" download="Oak_Grove_Mercy.mp3">⬇ Song</a>
+  </div>
+  <button class="player-fab" type="button" id="playerFab" aria-expanded="false" aria-controls="playerPanel" aria-label="Open song player — Oak Grove Mercy"><span id="fabIcon" aria-hidden="true">▶</span><span class="fab-dot" aria-hidden="true">♪</span></button>
+</div>
+<audio id="songAudio" src="assets/oak-grove-mercy.mp3" loop preload="metadata"></audio>
+
+<script>
+var BEACONS=[{"n": "River Bend Food Pantry", "c": "Food & Provision", "a": "716 Locust St", "p": "Mt Vernon, IN 47620", "co": "Posey", "lat": 37.936107, "lng": -87.893082, "ph": "(812) 838-3841", "w": "http://www.riverbendfoodpantry.com/", "d": "Food pantry serving Posey County families."}, {"n": "Posey County CAPE Food Distribution Center", "c": "Food & Provision", "a": "1113 S Main St", "p": "Mt Vernon, IN 47620", "co": "Posey", "lat": 37.929208, "lng": -87.894468, "ph": "(812) 838-4839", "w": null, "d": "Community Action food distribution for Posey County."}, {"n": "At the Cross Mission Inc", "c": "Housing & Aid", "a": "301 Main St", "p": "Mt Vernon, IN 47620", "co": "Posey", "lat": 37.93131, "lng": -87.895342, "ph": "(812) 838-9670", "w": null, "d": "Mission outreach on Main Street."}, {"n": "Mount Vernon Housing Authority", "c": "Housing & Aid", "a": "1500 Jefferson St", "p": "Mt Vernon, IN 47620", "co": "Posey", "lat": 37.943995, "lng": -87.899251, "ph": "(812) 838-6356", "w": "http://mountvernonhousing.org/", "d": "Public housing and housing stability for local families."}, {"n": "Hands of Compassion", "c": "Housing & Aid", "a": "401 W Sycamore St #14", "p": "Carmi, IL 62821", "co": "White", "lat": 38.094137, "lng": -88.16639, "ph": "(618) 384-0000", "w": null, "d": "Compassion outreach across the Wabash in White County, Illinois."}, {"n": "Trotter House of Posey County", "c": "Family Support", "a": "220 W 4th St", "p": "Mt Vernon, IN 47620", "co": "Posey", "lat": 37.931439, "lng": -87.897563, "ph": "(812) 831-3952", "w": "https://www.trotterhousepc.org/", "d": "Support for mothers, babies and young families."}, {"n": "Family Matters of Posey County", "c": "Family Support", "a": "716 Locust St", "p": "Mt Vernon, IN 47620", "co": "Posey", "lat": 37.936215, "lng": -87.893124, "ph": "(812) 838-6875", "w": "https://poseycountyfamilies.org/", "d": "Family strengthening and parenting support."}, {"n": "Agape Family Ministries", "c": "Family Support", "a": "5529 Industrial Rd", "p": "Mt Vernon, IN 47620", "co": "Posey", "lat": 37.955918, "lng": -87.897349, "ph": "(812) 838-2232", "w": "http://www.myagapefamily.com/", "d": "Faith-based family ministry."}, {"n": "Southwestern Behavioral Healthcare", "c": "Care & Counseling", "a": "309 N Sawmill St", "p": "Mt Vernon, IN 47620", "co": "Posey", "lat": 37.933638, "lng": -87.886939, "ph": "(812) 838-6558", "w": "http://www.southwestern.org/", "d": "Behavioral health and counseling services in Posey County."}, {"n": "Willowtree of Posey County", "c": "Care & Counseling", "a": "118 W 3rd St", "p": "Mt Vernon, IN 47620", "co": "Posey", "lat": 37.930953, "lng": -87.896016, "ph": "(812) 838-3077", "w": "https://www.willowtreepc.org/", "d": "Family support and advocacy in Posey County."}, {"n": "Youth Villages", "c": "Care & Counseling", "a": "3775 Haley Dr Ste C", "p": "Newburgh, IN 47630", "co": "Warrick", "lat": 37.979381, "lng": -87.388406, "ph": "(812) 481-1854", "w": "http://youthvillages.org/", "d": "Counseling and support for children, youth and families."}, {"n": "First United Methodist Church", "c": "Faith Anchor", "a": "601 Main St", "p": "Mt Vernon, IN 47620", "co": "Posey", "lat": 37.934282, "lng": -87.896534, "ph": "(812) 838-2640", "w": "http://www.firstumcmv.com/", "d": "Main Street congregation and community gathering place."}, {"n": "Calvary Baptist Church", "c": "Faith Anchor", "a": "618 Main St", "p": "Mt Vernon, IN 47620", "co": "Posey", "lat": 37.934809, "lng": -87.896467, "ph": "(812) 838-4777", "w": "https://www.calvarybaptistmv.com/", "d": "A church family on Main Street since 1930."}, {"n": "Church of Christ", "c": "Faith Anchor", "a": "700 Mill St", "p": "Mt Vernon, IN 47620", "co": "Posey", "lat": 37.934727, "lng": -87.899095, "ph": "(812) 838-2635", "w": "http://www.mtvchurchofchrist.org/", "d": "Congregation on Mill Street."}, {"n": "Harvestime Temple", "c": "Faith Anchor", "a": "101 Roosevelt Dr", "p": "Mt Vernon, IN 47620", "co": "Posey", "lat": 37.94926, "lng": -87.89792, "ph": "(812) 838-5447", "w": "http://www.harvestimetemple.com/", "d": "Congregation with an active youth ministry."}, {"n": "First Presbyterian Church", "c": "Faith Anchor", "a": "120 E 6th St", "p": "Mt Vernon, IN 47620", "co": "Posey", "lat": 37.934147, "lng": -87.895398, "ph": "(812) 838-2473", "w": "http://fpcmtvernon.org/", "d": "Historic downtown congregation."}, {"n": "St. John's Episcopal Church", "c": "Faith Anchor", "a": "602 Mulberry St", "p": "Mt Vernon, IN 47620", "co": "Posey", "lat": 37.934872, "lng": -87.893797, "ph": "(812) 838-5445", "w": "https://www.mtvstjohns.org/", "d": "Episcopal congregation on Mulberry Street."}, {"n": "Mount Vernon Community Church", "c": "Faith Anchor", "a": "1800 W 4th St", "p": "Mt Vernon, IN 47620", "co": "Posey", "lat": 37.927988, "lng": -87.92038, "ph": "(812) 838-0318", "w": "https://www.mtvernoncommunitychurch.org/", "d": "Community church on the west side of town."}, {"n": "Jesus At Work Ministries", "c": "Faith Anchor", "a": "327 E 9th St", "p": "Mt Vernon, IN 47620", "co": "Posey", "lat": 37.937769, "lng": -87.894213, "ph": "(812) 781-2948", "w": "https://www.facebook.com/jesusatworkministriesmtv/", "d": "Work-focused outreach ministry."}, {"n": "Alexandrian Public Library", "c": "Learning", "a": "115 W 5th St", "p": "Mt Vernon, IN 47620", "co": "Posey", "lat": 37.933341, "lng": -87.896595, "ph": "(812) 838-3286", "w": "http://alexandrianpl.org/", "d": "Public library — learning, meeting space and a steady daily anchor for kids and elders."}, {"n": "Boys & Girls Club of Evansville", "c": "Youth & Purpose", "a": "1328 W Dresden St", "p": "Evansville, IN 47710", "co": "Vanderburgh", "lat": 37.99477, "lng": -87.581045, "ph": "(812) 428-8519", "w": "http://www.bgclubevv.org/", "d": "After-school youth development and mentorship."}, {"n": "YouthBuild Evansville", "c": "Youth & Purpose", "a": "1321 Edgar St", "p": "Evansville, IN 47710", "co": "Vanderburgh", "lat": 37.990132, "lng": -87.57195, "ph": "(812) 909-1962", "w": "http://youthbuildevv.com/", "d": "Hands-on construction skills and education for young adults."}, {"n": "Hillcrest Youth Services", "c": "Youth & Purpose", "a": "2700 W Indiana St", "p": "Evansville, IN 47712", "co": "Vanderburgh", "lat": 37.979017, "lng": -87.606235, "ph": "(812) 428-0698", "w": "https://www.hillcrestevv.org/", "d": "Residential and support services for youth."}, {"n": "Posey County Council on Aging", "c": "Seniors & Veterans", "a": "611 W 8th St", "p": "Mt Vernon, IN 47620", "co": "Posey", "lat": 37.934899, "lng": -87.903585, "ph": "(812) 838-4656", "w": "https://www.poseycoa.com/", "d": "Senior services, meals and in-county trips."}, {"n": "American Legion Post 5", "c": "Seniors & Veterans", "a": "203 Walnut St", "p": "Mt Vernon, IN 47620", "co": "Posey", "lat": 37.930544, "lng": -87.894186, "ph": "(812) 838-5122", "w": "https://www.legion.org/", "d": "Veterans' fellowship and community service post."}, {"n": "Henderson Christian Community Outreach", "c": "Food & Provision", "a": "509 5th St", "p": "Henderson, KY 42420", "co": "Henderson", "lat": 37.842661, "lng": -87.583897, "ph": "(270) 826-5592", "w": "http://www.hendersonchristianoutreach.com", "d": "Church-founded food pantry and financial aid — about 600 families a month, run by 60+ volunteers."}, {"n": "Salvation Army of Henderson", "c": "Food & Provision", "a": "1213 Washington St", "p": "Henderson, KY 42420", "co": "Henderson", "lat": 37.829844, "lng": -87.57975, "ph": "(270) 826-4472", "w": null, "d": "Food pantry Tue–Wed and a lunch program Mon–Sat in Henderson."}, {"n": "Henderson County Public Library", "c": "Learning", "a": "101 S Main St", "p": "Henderson, KY 42420", "co": "Henderson", "lat": 37.838144, "lng": -87.594291, "ph": "(270) 826-3712", "w": "http://www.hcpl.org/", "d": "Henderson's public library — learning, meeting rooms and a downtown daily anchor."}, {"n": "John F. Kennedy Community Center", "c": "Community Center", "a": "515 S Alvasia St", "p": "Henderson, KY 42420", "co": "Henderson", "lat": 37.828119, "lng": -87.591568, "ph": "(270) 831-1261", "w": "http://www.cityofhendersonky.org/facilities/Facility/Details/19", "d": "City community center in Henderson's East End."}, {"n": "The Gathering Place Senior Center", "c": "Seniors & Veterans", "a": "1817 N Elm St", "p": "Henderson, KY 42420", "co": "Henderson", "lat": 37.86052, "lng": -87.577622, "ph": "(270) 827-2948", "w": "https://tgphenderson.org/", "d": "Senior center — meals, activities and support for Henderson County elders."}, {"n": "Salvation Army — Princeton Food Distribution", "c": "Food & Provision", "a": "202 S Gibson St", "p": "Princeton, IN 47670", "co": "Gibson", "lat": 38.35371, "lng": -87.56488, "ph": "(812) 386-6577", "w": null, "d": "Food distribution center serving Gibson County families."}, {"n": "Princeton CAP Office (CAPE)", "c": "Family Support", "a": "115 N Prince St", "p": "Princeton, IN 47670", "co": "Gibson", "lat": 38.35559, "lng": -87.56632, "ph": "(812) 386-6576", "w": "https://www.capeevansville.org/", "d": "Community Action office for Gibson County — energy, housing and family help."}, {"n": "Toyota Family YMCA — Princeton", "c": "Youth & Purpose", "a": "215 W Water St", "p": "Princeton, IN 47670", "co": "Gibson", "lat": 38.35413, "lng": -87.5696, "ph": "(812) 385-9622", "w": "https://ymcaswin.org/toyota-indiana-ymca/", "d": "YMCA youth, family and wellness programs in Princeton."}, {"n": "Princeton Public Library", "c": "Learning", "a": "124 S Hart St", "p": "Princeton, IN 47670", "co": "Gibson", "lat": 38.3544, "lng": -87.56821, "ph": "(812) 385-4464", "w": "http://www.princetonpl.lib.in.us/", "d": "Gibson County's public library in downtown Princeton."}, {"n": "Gibson County Council on Aging", "c": "Seniors & Veterans", "a": "212 S Richland Creek Dr", "p": "Princeton, IN 47670", "co": "Gibson", "lat": 38.3536, "lng": -87.59297, "ph": "(812) 385-8818", "w": "http://www.gibsonseniors.com/", "d": "Senior services and activities for Gibson County."}, {"n": "Lord's Pantry — Fort Branch", "c": "Food & Provision", "a": "105 W Vine St", "p": "Fort Branch, IN 47648", "co": "Gibson", "lat": 38.24828, "lng": -87.57903, "ph": "(812) 470-3594", "w": null, "d": "Community food pantry for south Gibson County."}, {"n": "East Gibson Food Pantry", "c": "Food & Provision", "a": "805 W Morton St", "p": "Oakland City, IN 47660", "co": "Gibson", "lat": 38.3345, "lng": -87.35561, "ph": "(812) 664-8900", "w": null, "d": "Food pantry serving Oakland City and east Gibson County."}, {"n": "Oakland City–Columbia Township Public Library", "c": "Learning", "a": "210 S Main St", "p": "Oakland City, IN 47660", "co": "Gibson", "lat": 38.33719, "lng": -87.34604, "ph": "(812) 749-3559", "w": null, "d": "Public library for Oakland City and Columbia Township."}, {"n": "Hope Central — Manna Market", "c": "Food & Provision", "a": "4205 IN-62", "p": "Boonville, IN 47601", "co": "Warrick", "lat": 38.04813, "lng": -87.32285, "ph": "(812) 897-4910", "w": "http://www.hopecentralboonville.com/", "d": "Church-run food market and community help center for Warrick County."}, {"n": "Studio Bee Community Youth Center", "c": "Youth & Purpose", "a": "120 Flint St", "p": "Boonville, IN 47601", "co": "Warrick", "lat": 38.04941, "lng": -87.26428, "ph": "(812) 897-5378", "w": null, "d": "Community youth center in Boonville."}, {"n": "Boonville–Warrick County Public Library", "c": "Learning", "a": "611 W Main St", "p": "Boonville, IN 47601", "co": "Warrick", "lat": 38.05043, "lng": -87.28115, "ph": "(812) 897-1500", "w": "http://www.boonvillelib.org/", "d": "Warrick County's public library in Boonville."}, {"n": "Chandler Community Center", "c": "Community Center", "a": "Community Center Dr", "p": "Chandler, IN 47610", "co": "Warrick", "lat": 38.03849, "lng": -87.36377, "ph": "(812) 925-6882", "w": "https://www.townofchandler.org/chandler-departments/parks/park-rentals/", "d": "Town community center and park hub in Chandler."}, {"n": "WADI — Mount Carmel Food Distribution", "c": "Food & Provision", "a": "119 W 12th St", "p": "Mt Carmel, IL 62863", "co": "Wabash", "lat": 38.4193, "lng": -87.76695, "ph": "(618) 262-4151", "w": null, "d": "Wabash Area Development food distribution for Wabash County."}, {"n": "Mount Carmel Public Library", "c": "Learning", "a": "727 N Mulberry St", "p": "Mt Carmel, IL 62863", "co": "Wabash", "lat": 38.41472, "lng": -87.76172, "ph": "(618) 263-3531", "w": "http://mtcarmelpubliclibrary.weebly.com/", "d": "Public library in Mount Carmel."}, {"n": "Wabash County Senior Citizens Center", "c": "Seniors & Veterans", "a": "115 E 3rd St", "p": "Mt Carmel, IL 62863", "co": "Wabash", "lat": 38.40833, "lng": -87.7598, "ph": "(618) 262-7403", "w": "https://www.cityofmtcarmel.com/seniorcenter", "d": "Senior center for Wabash County elders."}, {"n": "St. Vincent de Paul Food Distribution — Morganfield", "c": "Food & Provision", "a": "266 Jim Veatch Rd", "p": "Morganfield, KY 42437", "co": "Union", "lat": 37.66912, "lng": -87.9344, "ph": "(270) 389-2287", "w": null, "d": "Food distribution serving Union County families."}, {"n": "Union County YMCA", "c": "Youth & Purpose", "a": "238 N Brady St", "p": "Morganfield, KY 42437", "co": "Union", "lat": 37.68463, "lng": -87.9126, "ph": "(270) 389-9622", "w": "https://www.ymca.org/locations/union-county-ymca", "d": "YMCA youth and family programs in Morganfield."}, {"n": "Union County Public Library", "c": "Learning", "a": "126 S Morgan St", "p": "Morganfield, KY 42437", "co": "Union", "lat": 37.68334, "lng": -87.91741, "ph": "(270) 389-1696", "w": "http://www.youseemore.com/unioncounty/", "d": "Union County's public library in Morganfield."}, {"n": "First Christian Church — Sturgis", "c": "Faith Anchor", "a": "725 N Main St", "p": "Sturgis, KY 42459", "co": "Union", "lat": 37.55185, "lng": -87.98263, "ph": "(270) 333-2115", "w": null, "d": "Main Street congregation in Sturgis."}, {"n": "Gallatin County Food Pantry — Emmanuel United Methodist Church", "c": "Food & Provision", "a": "502 Lincoln Blvd E", "p": "Shawneetown, IL 62984", "co": "Gallatin", "lat": 37.71733, "lng": -88.18565, "ph": "(618) 313-0296", "w": null, "d": "County food pantry hosted at Emmanuel UMC — the first four Tuesdays of the month in Shawneetown."}, {"n": "Shawneetown Public Library", "c": "Learning", "a": "320 N Lincoln Blvd E", "p": "Shawneetown, IL 62984", "co": "Gallatin", "lat": 37.71544, "lng": -88.18627, "ph": "(618) 269-3761", "w": "https://shawneetownlibrary.org/", "d": "Public library in Shawneetown."}, {"n": "WADI — Shawneetown", "c": "Family Support", "a": "232 Lincoln Blvd E", "p": "Shawneetown, IL 62984", "co": "Gallatin", "lat": 37.71473, "lng": -88.18672, "ph": "(618) 269-3486", "w": "http://www.wadi-inc.com/", "d": "Wabash Area Development office — energy, housing and family help for Gallatin County."}, {"n": "The Roads Church Food Pantry — Norris City", "c": "Food & Provision", "a": "583 US-45", "p": "Norris City, IL 62869", "co": "White", "lat": 37.96552, "lng": -88.33125, "ph": "(618) 378-3959", "w": "https://theroads.church/the-pantry/", "d": "Church food pantry serving all counties — first three Fridays & Saturdays of the month."}, {"n": "Golden Circle Senior Citizens — Ridgway", "c": "Seniors & Veterans", "a": "110 N Crawford St", "p": "Ridgway, IL 62979", "co": "Gallatin", "lat": 37.79965, "lng": -88.261, "ph": "(618) 272-7570", "w": "https://seniorcenter.us/sc/golden_circle_senior_center_ridgway_ridgway_il", "d": "Senior center for the Ridgway area of Gallatin County."}, {"n": "Poseyville Carnegie Public Library", "c": "Learning", "a": "55 S Cale St", "p": "Poseyville, IN 47633", "co": "Posey", "lat": 38.16834, "lng": -87.78342, "ph": "(812) 874-3418", "w": "http://www.pcpl.lib.in.us/", "d": "Carnegie library serving north Posey County."}, {"n": "Poseyville Community Center", "c": "Community Center", "a": "60 N Church St", "p": "Poseyville, IN 47633", "co": "Posey", "lat": 38.17145, "lng": -87.78414, "ph": "(812) 874-3216", "w": "https://www.poseyville.us/departments/community-center/", "d": "Town community center in Poseyville."}, {"n": "St. Stephen's Episcopal Church — New Harmony", "c": "Faith Anchor", "a": "318 Main St", "p": "New Harmony, IN 47631", "co": "Posey", "lat": 38.13081, "lng": -87.93474, "ph": "(812) 682-4604", "w": "http://www.ststephensnewharmony.org/", "d": "Main Street congregation in New Harmony."}, {"n": "Carmi Public Library", "c": "Learning", "a": "103 Slocumb St", "p": "Carmi, IL 62821", "co": "White", "lat": 38.0868, "lng": -88.16458, "ph": "(618) 382-5277", "w": "http://www.cityofcarmi.org/carmi-public-library/", "d": "Public library in Carmi."}, {"n": "Cherry Street General Baptist Church — Carmi", "c": "Faith Anchor", "a": "210 E Cherry St", "p": "Carmi, IL 62821", "co": "White", "lat": 38.09143, "lng": -88.15944, "ph": "(618) 382-7419", "w": null, "d": "Congregation running a food pantry on the 1st & 3rd Thursdays in Carmi."}, {"n": "Northside Baptist Church Food Bank — Grayville", "c": "Food & Provision", "a": "805 N State Rd", "p": "Grayville, IL 62844", "co": "Edwards", "lat": 38.26443, "lng": -88.00176, "ph": "(618) 375-7537", "w": "http://www.northsidebaptist.net", "d": "Church food bank on the Wabash corridor at Grayville."}, {"n": "Grayville Senior Citizens Center", "c": "Seniors & Veterans", "a": "212 E North St", "p": "Grayville, IL 62844", "co": "Edwards", "lat": 38.25783, "lng": -87.99472, "ph": "(618) 375-7777", "w": null, "d": "Senior center in Grayville."}];
+var TOWNS_ALL=[{"name": "Mount Vernon", "state": "IN", "county": "Posey", "nearest": 0.0, "within10": 20}, {"name": "New Harmony", "state": "IN", "county": "Posey", "nearest": 0.1, "within10": 4}, {"name": "Poseyville", "state": "IN", "county": "Posey", "nearest": 0.1, "within10": 3}, {"name": "Evansville", "state": "IN", "county": "Vanderburgh", "nearest": 1.0, "within10": 7}, {"name": "Princeton", "state": "IN", "county": "Gibson", "nearest": 0.0, "within10": 6}, {"name": "Fort Branch", "state": "IN", "county": "Gibson", "nearest": 0.1, "within10": 6}, {"name": "Oakland City", "state": "IN", "county": "Gibson", "nearest": 0.2, "within10": 2}, {"name": "Boonville", "state": "IN", "county": "Warrick", "nearest": 0.3, "within10": 5}, {"name": "Chandler", "state": "IN", "county": "Warrick", "nearest": 0.4, "within10": 5}, {"name": "Henderson", "state": "KY", "county": "Henderson", "nearest": 0.3, "within10": 5}, {"name": "Morganfield", "state": "KY", "county": "Union", "nearest": 0.1, "within10": 4}, {"name": "Uniontown", "state": "KY", "county": "Union", "nearest": 6.4, "within10": 3}, {"name": "Sturgis", "state": "KY", "county": "Union", "nearest": 0.4, "within10": 2}, {"name": "Carmi", "state": "IL", "county": "White", "nearest": 0.1, "within10": 3}, {"name": "Norris City", "state": "IL", "county": "White", "nearest": 1.1, "within10": 1}, {"name": "Enfield", "state": "IL", "county": "White", "nearest": 9.3, "within10": 4}, {"name": "Crossville", "state": "IL", "county": "White", "nearest": 7.1, "within10": 6}, {"name": "Mount Carmel", "state": "IL", "county": "Wabash", "nearest": 0.1, "within10": 3}, {"name": "Grayville", "state": "IL", "county": "Edwards", "nearest": 0.2, "within10": 3}, {"name": "Shawneetown", "state": "IL", "county": "Gallatin", "nearest": 0.1, "within10": 4}, {"name": "Equality", "state": "IL", "county": "Gallatin", "nearest": 6.5, "within10": 4}, {"name": "Ridgway", "state": "IL", "county": "Gallatin", "nearest": 0.3, "within10": 4}];
+var BIZ=[{"n": "McKim's IGA", "k": "Grocery store", "o": "positive", "t": "Mount Vernon, IN", "offers": "A full-service hometown grocery on Main Street: fresh food, meat, produce and household staples — the everyday goods a family cannot substitute. It is the kind of store where a weekly shop can be done without leaving town.", "dims": {"financial": 78, "psychological": 80, "physical": 82, "vocational": 72, "spiritual": 74}, "lh": 78, "avg": 77, "verdict": "Positive"}, {"n": "Ruler Foods", "k": "Discount grocery store", "o": "positive", "t": "Princeton, IN", "offers": "A discount grocery on Princeton's west side: staple foods and household goods priced for tight budgets — the store a family chooses when every dollar of the food budget has a job.", "dims": {"financial": 84, "psychological": 70, "physical": 74, "vocational": 64, "spiritual": 66}, "lh": 62, "avg": 72, "verdict": "Positive"}, {"n": "Carmi's Main Street Cafe", "k": "Café / diner", "o": "positive", "t": "Carmi, IL", "offers": "A Main Street café in Carmi: cooked meals, coffee and a table to sit at — food plus the thing a pantry cannot give, a public living room where the town can see itself.", "dims": {"financial": 66, "psychological": 86, "physical": 68, "vocational": 66, "spiritual": 78}, "lh": 84, "avg": 73, "verdict": "Positive"}, {"n": "J.L. Hirsch Company", "k": "General merchandise store", "o": "positive", "t": "Poseyville, IN", "offers": "A Main Street general store for north Posey County: the practical miscellany of small-town life — household goods, seasonal needs, gifts and basics — in a town small enough that one good store is infrastructure.", "dims": {"financial": 72, "psychological": 74, "physical": 64, "vocational": 68, "spiritual": 70}, "lh": 72, "avg": 70, "verdict": "Positive"}, {"n": "Bud's Hardware Store", "k": "Hardware / trade supply", "o": "positive", "t": "Mount Vernon, IN", "offers": "A Main Street hardware store: tools, parts and — most valuable — counter advice. The place that makes a repair possible today instead of after a drive and a week of waiting.", "dims": {"financial": 70, "psychological": 76, "physical": 72, "vocational": 82, "spiritual": 68}, "lh": 74, "avg": 74, "verdict": "Positive"}, {"n": "Posey Lanes", "k": "Family recreation — bowling", "o": "positive", "t": "Mount Vernon, IN", "offers": "A bowling alley for Posey County: lanes, leagues and parties — one of the few indoor places where the whole town, all ages, can play together in any weather.", "dims": {"financial": 64, "psychological": 82, "physical": 70, "vocational": 60, "spiritual": 70}, "lh": 76, "avg": 69, "verdict": "Positive"}, {"n": "Roadhouse Liquor", "k": "Liquor store", "o": "negative", "t": "Mount Vernon, IN", "offers": "An off-licence liquor store on W 3rd Street: spirits, wine and beer to take away, sold to adults. Its whole offer is alcohol, conveniently and without ceremony.", "dims": {"financial": 34, "psychological": 30, "physical": 26, "vocational": 52, "spiritual": 32}, "lh": 18, "avg": 35, "verdict": "Negative"}, {"n": "One Love Distribution (All The Smoke)", "k": "Smoke / vape shop", "o": "negative", "t": "Mount Vernon, IN", "offers": "A smoke and vape shop on E 4th Street: vaping devices and liquids, smoking accessories and related products, sold to adults.", "dims": {"financial": 38, "psychological": 34, "physical": 28, "vocational": 50, "spiritual": 36}, "lh": 16, "avg": 37, "verdict": "Negative"}, {"n": "Bally's Evansville Casino & Hotel", "k": "Casino / gambling", "o": "negative", "t": "Evansville, IN", "offers": "The Tri-State's casino on the Evansville riverfront: slot machines and table games, a hotel, restaurants and events — entertainment built on games of chance where the house edge is the business model.", "dims": {"financial": 28, "psychological": 30, "physical": 44, "vocational": 66, "spiritual": 30}, "lh": 24, "avg": 40, "verdict": "Negative"}, {"n": "Advance America", "k": "Payday / high-cost lending", "o": "negative", "t": "Evansville, IN", "offers": "A payday and short-term lending store on Covert Avenue: small, fast cash advances and instalment loans for people whose bank account cannot stretch to payday.", "dims": {"financial": 16, "psychological": 26, "physical": 40, "vocational": 48, "spiritual": 24}, "lh": 10, "avg": 31, "verdict": "Negative"}, {"n": "Beverage Barn", "k": "Liquor store — drive-through format", "o": "negative", "t": "Henderson, KY", "offers": "A beverage and liquor store on S Green Street in Henderson: alcohol sold in a convenience format built for speed — in, out, and drinking sooner.", "dims": {"financial": 36, "psychological": 32, "physical": 28, "vocational": 50, "spiritual": 34}, "lh": 16, "avg": 36, "verdict": "Negative"}, {"n": "TNT Vape Shop", "k": "Vape shop", "o": "negative", "t": "Henderson, KY", "offers": "A vape shop on Barret Boulevard in Henderson: devices, e-liquids and accessories for adult nicotine use, in the retail format that has spread fastest across the region's corridors.", "dims": {"financial": 40, "psychological": 36, "physical": 30, "vocational": 50, "spiritual": 38}, "lh": 15, "avg": 39, "verdict": "Negative"}];
+var GRANTS=[{"n": "Tri-State River Valley Grant Matrix", "agency": "Community project by Anthony Tucker — free public tool", "jur": "Tri-State", "cat": "Jobs, Business & Learning", "who": "Counties, cities, towns, townships, utilities, fire/EMS and public-service departments", "detail": "101 curated funding pathways across 9 counties at the Ohio–Wabash confluence, with official program links, forms & guidance, a project-packet drafter, a cost-share model (for example a $1,000,000 project at 75% federal leaves a $250,000 local share — illustrative only), and a personal pipeline to track each program from Prospects to Submitted. No account needed. A county match is NOT an eligibility decision — always confirm in the current NOFO.", "url": "https://atphobia22.github.io/Tri-State-Grant-Matrix/"}, {"n": "Grant Matrix — source & documentation (GitHub)", "agency": "GitHub · ATphobia22/Tri-State-Grant-Matrix", "jur": "Tri-State", "cat": "Jobs, Business & Learning", "who": "Officials, grant writers, and anyone checking where the data comes from", "detail": "The full public repository: README with a five-minute introduction, the eight site sections (Find grants, My pipeline, Source directory, Forms & resources, Document generator, Cost-share model, Public meeting records, Source updates), and the boundaries — it prepares applications, it never submits or certifies them.", "url": "https://github.com/ATphobia22/Tri-State-Grant-Matrix"}, {"n": "Owner Occupied Rehabilitation Program (CDBG)", "agency": "Indiana Office of Community & Rural Affairs (OCRA) · in.gov", "jur": "Indiana", "cat": "Housing & Home Repair", "who": "Non-entitlement cities, towns and counties applying on behalf of homeowners", "detail": "Communities establish local home-repair programs funded by this grant: up to $350,000 for cities/towns and $500,000 for counties, up to $25,000 per home, with a 10% local match. Homeowners get help through their community's program — ask your city, town or county if they run one, or contact OCRA's CDBG team.", "url": "https://www.in.gov/ocra/cdbg/owner-occupied-rehabilitation-program/"}, {"n": "CDBG Construction Grants", "agency": "Indiana OCRA · in.gov", "jur": "Indiana", "cat": "Water & Infrastructure", "who": "Rural units of local government", "detail": "Federal HUD Community Development Block Grant funds distributed by the State of Indiana to rural communities. Five construction grant types; Public Facilities awards up to $750,000 with a 10% local match. Two rounds a year through the Indiana Electronic Grants Management System (eGMS).", "url": "https://www.in.gov/ocra/cdbg/cdbg-construction-grants/"}, {"n": "CDBG Planning Grants", "agency": "Indiana OCRA · in.gov", "jur": "Indiana", "cat": "Community Buildings", "who": "Non-entitlement cities, counties and incorporated towns", "detail": "Planning money so a community can design the project before it builds it. Utility studies up to $30,000 (one utility), $60,000 (two) or $90,000 (three); comprehensive plans up to $50,000–$60,000 by population. Minimum 8% local match; projects complete within 12 months of award.", "url": "http://www.in.gov/ocra/cdbg/planning-grants"}, {"n": "FSSA Benefits Portal — SNAP, TANF & Medicaid", "agency": "Indiana Family & Social Services Administration · in.gov", "jur": "Indiana", "cat": "Food, Cash & Health", "who": "Indiana families and individuals", "detail": "Indiana's one door for food, cash and health benefits: apply, continue an unfinished application, check your case, print proof of eligibility, and report changes — any time, from any device. One application screens you for SNAP, TANF and health coverage together.", "url": "https://www.in.gov/fssa/create-a-benefits-portal-account"}, {"n": "Community Development Block Grant (CDBG)", "agency": "Kentucky Department for Local Government (DLG) · ky.gov", "jur": "Kentucky", "cat": "Community Buildings", "who": "Kentucky cities and counties (non-entitlement communities)", "detail": "Kentucky DLG administers about $26 million a year in federal HUD CDBG funds (2026 cycle: $25,894,683). Program areas include Community Projects (up to $750,000 per community — senior centers, crisis centers, fire stations), Housing, Economic Development, Public Facilities, Public Services (Recovery Kentucky) and the Community Emergency Relief Fund. Every project must benefit low- and moderate-income people, prevent slum/blight, or meet an urgent need.", "url": "https://dlg.ky.gov/grants/federal/cdbg/Pages/default.aspx"}, {"n": "Federal Grants Hub — DLG deadlines & programs", "agency": "Kentucky Department for Local Government · ky.gov", "jur": "Kentucky", "cat": "Flood & Resilience", "who": "Kentucky local governments and Area Development Districts", "detail": "One ky.gov page with the live application windows: Appalachian Regional Commission pre-applications, Land & Water Conservation Fund and Recreational Trails (Aug 1 – Oct 30, 2026), and CDBG windows by program area (Housing, Economic Development and Public Services run to Jan 30, 2027). Also covers CDBG-DR long-term disaster recovery — housing, economy and infrastructure after a disaster.", "url": "https://dlg.ky.gov/grants/federal/Pages/default.aspx"}, {"n": "Forestry Grant Opportunities — Fire & Community Trees", "agency": "Kentucky Energy & Environment Cabinet, Division of Forestry · ky.gov", "jur": "Kentucky", "cat": "Fire & Public Safety", "who": "Rural volunteer fire departments and communities of 10,000 or fewer", "detail": "Volunteer Fire Assistance grants of $1,000–$5,000 on a 50/50 reimbursement for Nomex clothing, pumps, hoses, tanks and protective gear — plus a Natural Disaster version for departments hurt by a recent disaster, Firewise USA community grants (Oct 1 – Jun 30 cycle), and the Urban & Community Forestry Assistance Grant. New VFA funding expected early 2027.", "url": "https://Eec.ky.gov/Natural-Resources/Forestry/Pages/Grant-Opportunities.aspx"}, {"n": "Competitive Grants — Kentucky Dept. of Education", "agency": "Kentucky Department of Education · ky.gov", "jur": "Kentucky", "cat": "Jobs, Business & Learning", "who": "School districts, schools and education partners", "detail": "Current RFAs include the FY27 21st Century Community Learning Centers grant ($95,000–$150,000 per year for up to 5 years, due Jan 26, 2027) for after-school and summer learning in high-poverty schools, and the FY27 Community Education RFA ($60,000 per district, due Jan 28, 2027) that opens school facilities and programs to the whole community.", "url": "https://www.education.ky.gov/districts/business/pages/competitive%20grants%20from%20kde.aspx"}, {"n": "DCEO Grant Opportunities — Apply for Funding", "agency": "Illinois Dept. of Commerce & Economic Opportunity · illinois.gov", "jur": "Illinois", "cat": "Jobs, Business & Learning", "who": "Illinois communities, businesses and nonprofits", "detail": "Illinois' live funding board. Open rounds listed include the Illinois Grocery Initiative — New Stores in Food Deserts (due Dec 9, 2026) and Grocery Rescue (due Jun 30, 2027) to keep fresh food in low-access towns, and the Energy Transition Community Grant (due Jan 4, 2027) for communities facing a plant retirement or transition.", "url": "https://dceo.illinois.gov/aboutdceo/grantopportunities/grants.html"}, {"n": "Help Illinois Families — LIHEAP & Community Services (CSBG)", "agency": "Illinois DCEO · illinois.gov", "jur": "Illinois", "cat": "Families & Crisis Help", "who": "Income-eligible Illinois households, through their local Community Action Agency", "detail": "Illinois' FY27 budget funds LIHEAP and CSBG through local agencies in every county. LIHEAP applications run Oct 1, 2026 – Aug 13, 2027 (or until funds run out); CSBG runs Jan 1 – Dec 31. Start with the Help Illinois Families Request for Services form — your local agency then contacts you to apply. There is never a fee; anyone charging one is a scam (HHS Fraud Hotline 1-800-447-8477).", "url": "https://dceo.illinois.gov/communityservices/homeweatherization/communityactionagencies/helpillinoisfamilies.html"}, {"n": "Grants.gov — Search All Federal Grants", "agency": "U.S. Dept. of Health & Human Services · grants.gov", "jur": "Federal", "cat": "Jobs, Business & Learning", "who": "Governments, nonprofits, schools, businesses — and the few programs open to individuals", "detail": "The federal clearinghouse: search by keyword, agency, eligibility or Assistance Listing number, save searches, and get email alerts for new opportunities. Honest note from Grants.gov itself: most funding is for organizations, and no federal grant pays personal expenses — for household help, use the state benefit doors in this directory (FSSA, kynect, Illinois ABE via DCEO) and dial 211.", "url": "https://grants.gov/help/search-grants/search-grants-tab"}, {"n": "FEMA Hazard Mitigation Assistance", "agency": "Federal Emergency Management Agency · fema.gov", "jur": "Federal", "cat": "Flood & Resilience", "who": "States, local, tribal and territorial governments (homeowners apply through their community)", "detail": "Three mitigation programs: the Hazard Mitigation Grant Program (after a Presidential disaster declaration), Pre-Disaster Mitigation, and Flood Mitigation Assistance. FEMA typically pays up to 75% of a mitigation project; the community covers the rest. Homeowners cannot apply directly — your city or county sponsors the application through the state, which is exactly the kind of project the Grant Matrix pipeline is built to organize.", "url": "https://hazards.fema.gov/femaportal/mapmod/funding/funding.htm"}, {"n": "FEMA Pre-Disaster Mitigation — FY2026 resilience funding", "agency": "Federal Emergency Management Agency · fema.gov", "jur": "Federal", "cat": "Flood & Resilience", "who": "Communities named in the FY2026 appropriation, via their state", "detail": "FEMA announced more than $189 million nationwide for 125 congressionally named Pre-Disaster Mitigation projects in 40 states — drainage improvements, pump stations, backup generators and dam safety among them. Named communities apply through FEMA GO under the Grants.gov NOFO. A live example of why mitigation money rewards communities that have a project packet ready.", "url": "https://www.fema.gov/press-release/20260623/more-161-million-available-pre-disaster-mitigation-resilience-projects"}, {"n": "USDA Rural Development — Federal Funding Opportunities", "agency": "U.S. Department of Agriculture, Rural Development · usda.gov", "jur": "Federal", "cat": "Community Buildings", "who": "Rural communities of 20,000 or fewer, public bodies and nonprofits", "detail": "USDA RD's live board of open windows: Community Facilities Direct Loans & Grants (schools, public safety, health care, community buildings), Emergency Community Water Assistance, Rural Energy for America, housing repair and more. Smaller communities with the lowest incomes qualify for the highest grant shares — up to 75% for towns of 5,000 or fewer.", "url": "https://www.rd.usda.gov/newsroom/federal-funding-opportunities"}, {"n": "USDA Rural Economic Development Loans & Grants (REDLG)", "agency": "U.S. Department of Agriculture, Rural Development · usda.gov", "jur": "Federal", "cat": "Jobs, Business & Learning", "who": "Local electric/telecom utilities passing funds through to local businesses", "detail": "USDA lends at 0% interest through your local utility to businesses that create or keep rural jobs (up to $1 million), and grants up to $300,000 seed a revolving loan fund (20% utility match). Projects must sit in a rural area or town under 50,000 people. Applications are accepted through your local USDA office year-round.", "url": "https://www.rd.usda.gov/programs-services/business-programs/rural-economic-development-loan-grant-programs"}];
+var COUNTIES=[{"county": "Posey", "state": "IN", "seat": "Mount Vernon", "url": "https://www.poseycountyin.gov/", "hazard": "Hazard plan current — 2024 plan, expires May 20, 2029", "doing": ["Project Lifesaver (EMA): search-and-rescue tech for neighbours at risk of wandering — Alzheimer's, dementia, autism, Down syndrome. January 2026 contract/profile forms are on the EMA page.", "Community Paramedic (EMS): in-home help with medications, repeat falls, chronic disease (CHF, COPD, diabetes, stroke), homebound vaccinations, CPR & Stop the Bleed — plus the PEACH programme for moms & babies.", "Health Department: 17,628 preventive services Jan 2024–Jun 2026, off-site vaccination clinics, school emergency-preparedness, AED / naloxone / Stop the Bleed kits in schools.", "Veteran Services and an Area Plan office serving the whole county."], "needs": ["Lifesaver enrolment only works if families know: return forms to EMA, 311 Mill St, Mount Vernon, or by email — spread the word through churches and clinics.", "Township poor relief is split across 10 separate trustees (below) — there is no single county door, so a neighbour in crisis needs the right trustee's number fast."]}, {"county": "Vanderburgh", "state": "IN", "seat": "Evansville", "url": "https://www.evansvillegov.org/county/", "hazard": "Hazard plan update drafted Feb 2026 — comments closed Feb 20, 2026", "doing": ["2025–2029 Consolidated Plan approved by HUD Aug 21, 2025 — the city's housing, homelessness and hazard needs in one plan.", "2026 HUD funding adopted Jun 8, 2026: $3,291,232.92 total — CDBG $2,478,701, HOME $578,478, ESG $218,403 — plus an Affordable Housing Trust Fund for households at or below 80% of county median income.", "Multi-Hazard Mitigation Plan update with Evansville–Vanderburgh EMA and the Town of Darmstadt.", "April 2025 Ohio River flood: crest about 47.7 ft at Evansville (highest since 1945) — drone survey, flood walls, sandbags, a proactive Red Cross shelter."], "needs": ["Vanderburgh was left OUT of the Governor's Apr 15, 2025 emergency order even in that flood — residents were told to report damage through Indiana 211. Local reporting-up is the lesson for every river county.", "Housing: HOME construction money is held until projects are shovel-ready — rural neighbours can learn the packet discipline here (see the cross-border ideas)."]}, {"county": "Gibson", "state": "IN", "seat": "Princeton", "url": "https://gibsoncounty-in.gov/", "hazard": "URGENT — hazard plan EXPIRED Sep 2, 2026; no update recorded", "doing": ["Highway Department maintains about 1,200 miles of roads and 260 bridges, with a road-closure list and a road-hazard reporting form on the county site.", "Opioid Funds Application is open on the homepage (send to Judy Adams).", "Health Department: immunisations, lead screening, food safety — and a limited supply of mosquito-larvae dunks for the public in mosquito season."], "needs": ["The expired hazard plan matters: until a new plan is approved, FEMA mitigation grants (HMGP, Flood Mitigation Assistance) need a FEMA exception. Gibson needs public-input help and a template — Vanderburgh's 2026 draft process and Warrick's current plan are next door.", "Commissioners' Dec 1, 2026 meeting was cancelled for lack of quorum; next meeting Dec 15, 2026, 4:45pm, Princeton."]}, {"county": "Warrick", "state": "IN", "seat": "Boonville", "url": "https://www.warrickcounty.gov/", "hazard": "Hazard plan current — 2023 plan, expires Mar 6, 2028", "doing": ["2045 Comprehensive Plan under way — Area Plan press release Jan 16, 2026. The plan guides Boonville, Elberfeld, Lynnville, Tennyson and the unincorporated county.", "An OCRA-certified CDBG grant administrator on staff — 30 years of experience serving Southwest Indiana.", "Commissioners took up a 2027 Multi-Hazard Mitigation Plan grant application in June 2026 — planning ahead of expiry, the pattern Gibson and Henderson need.", "Also in the January 2026 OCRA RED (Rural Empowerment & Development) cohort — resident-led project lists (see Coverage tab)."], "needs": ["Public input is the fuel of a comprehensive plan — Boonville, Chandler and Newburgh neighbours should watch the Area Plan page for the 2045 plan's next steps."]}, {"county": "Henderson", "state": "KY", "seat": "Henderson", "url": "https://www.hendersoncountyky.gov/", "hazard": "URGENT — Green River regional hazard plan expires Dec 16, 2026", "doing": ["Flood Response Plan (rev. May 2023, reviewed Jan 2025) with five phases keyed to the river — and it runs on the EVANSVILLE gauge (flood stage 42 ft) until Henderson's new riverfront gauge builds history. The 2025 flood reached 47.50 ft.", "City of Henderson Community Development: 2025–2029 Consolidated Plan; about $232,000 CDBG expected for FY2026 (70%+ for low/moderate-income benefit); Fairground Lane sidewalk $381,296.75 CDBG; home reconstruction at 503 Plum St; Gathering Place Senior Center ADA restrooms.", "The Gathering Place Senior Center: weekday meals, Meals on Wheels, transport, telephone reassurance and friendly visiting for 60+."], "needs": ["The Green River hazard plan (Henderson + Union + 5 more counties) expires Dec 16, 2026 with no update recorded — the same FEMA-eligibility cliff Gibson just fell off. Public-input sessions and shared templates are the immediate help.", "City CDBG discipline: hearings were Apr 29–30, 2026 and comments closed May 14, 2026 for the 2026 plan; the FY2025 CAPER's written comments closed Oct 27, 2026 — watch the Community Development page for the next windows."]}, {"county": "Union", "state": "KY", "seat": "Morganfield", "url": "https://www.unioncountyky.org/", "hazard": "In the Green River regional plan — expires Dec 16, 2026", "doing": ["Senior Services (60+): congregate meals in Morganfield Mon–Thu and Sturgis Tue–Fri at 11:30am, home-delivered meals, in-county transport by appointment (doctor, pharmacy, grocery, lunch), health promotion, friendly visiting.", "USDA Commodities for seniors 60+ with monthly income under $1,472 — pick-up the Wednesday after the 2nd Tuesday each month at the Senior Center, 225 Richards Lane, Morganfield.", "Fiscal Court meets 2nd & 4th Tuesdays, 9am, Courthouse, 100 W Main St, Morganfield. EMA partners list every volunteer fire/rescue department in the county."], "needs": ["Senior-meals funding cliff: Green River ADD reported Mar 23, 2026 that Jan–Mar 2026 alone it delivered 56,836 home-delivered + 75,915 congregate meals — and warned 4,860 Kentucky seniors could lose meals from Jul 1, 2026 if state funding stays flat, with waitlists growing toward 10,000 by 2028.", "One senior centre serves a whole river county — Sturgis and Uniontown satellite days are the obvious growth (see Coverage proposals)."]}, {"county": "White", "state": "IL", "seat": "Carmi", "url": "https://www.whitecounty-il.gov/departments", "hazard": "No 2025–26 hazard-plan update verified on the county site", "doing": ["County Ambulance Service and a County Engineer maintaining roads and bridges from Carmi.", "Second Probation District is SHARED across White, Wabash, Gallatin & Hardin counties — proof on the county's own pages that Illinois neighbours already pool a service across county lines.", "Egyptian Public & Mental Health Department serves White County from Carmi (environmental health + adult/youth behavioural health)."], "needs": ["Research note, stated honestly: the county site lists Alan Wurst as EMA Coordinator (618-383-6693) while a secondary guide lists a different name — verify the current EMA holder on the county site before contacting.", "No recent hazard-mitigation update was found on the county site in this sweep — Wabash County's update (via Greater Wabash RPC) is the nearby template."]}, {"county": "Wabash", "state": "IL", "seat": "Mount Carmel", "url": "https://www.wabashcountyil.gov", "hazard": "Hazard-plan update UNDER WAY via Greater Wabash RPC — input sought", "doing": ["Hazard-mitigation plan update in progress with Greater Wabash RPC (with Crawford, Edwards, Lawrence & Wayne) — the survey explicitly seeks input from public health & housing, small business, and stormwater/utilities/transportation voices.", "Wabash County Health Department: family planning, STI/HIV/TB testing & treatment, vaccines — sliding scale, Medicaid/Medicare accepted.", "Southeastern Illinois Area Agency on Aging is HEADQUARTERED in Mount Carmel and serves 9 counties including White.", "City of Mount Carmel: Aquatic Center curb/stair/ramp construction — sealed bids due Dec 4, 2026, 11am, City Clerk, 631 N Market St."], "needs": ["Research note, stated honestly: the county site itself could not be re-fetched live in this sweep (one failed fetch), so county-department details here come from the index and regional sources — open the county site directly to confirm before acting.", "The hazard-plan survey is a live invitation: Wabash neighbours in health, housing and small business are exactly who it asks for."]}, {"county": "Gallatin", "state": "IL", "seat": "Shawneetown", "url": "https://gallatinco.illinois.gov/", "hazard": "County EMA active — links the NWS Shawneetown river gauge", "doing": ["EMA page links straight to the NWS River Gauge at Shawneetown and to SBA Disaster Assistance — the Ohio River gauge county, in the town that was wholly relocated to higher ground after the 1937 flood.", "County Board meets the 3rd Thursday each month, 6:30pm, Courthouse, Shawneetown (2026 schedule); special meetings in 2026 took up an ambulance bid packet (Jul 30) and interfund borrowing (Aug 27).", "Egyptian Health: Gallatin County Wellness Center at Junction, plus a Shawneetown healthcare clinic; Project AWARE brings a 3-tier school mental-health model with Egyptian + Gallatin County Schools."], "needs": ["The steepest population slide of the nine counties: 4,946 (2020) to an estimated 4,616 (2025), −6.6% — every service here runs on fewer shoulders, which is exactly why cross-county help matters most here.", "Gallatin ranks 98th of 102 Illinois counties for health (22% poor/fair health) — and sits in a DIFFERENT Area Agency on Aging (Egyptian, Carterville) than White/Wabash (Southeastern, Mt Carmel), so senior help needs deliberate bridging."]}];
+var CASES=[{"title": "The Great Depression", "period": "1929–1939", "gi": 28, "risk": "High", "anchor": "Financial Shield", "diagnosis": "Deep-seated anxiety and pessimism settle into children who grow up fast — forced to forego schooling or take on parental roles. Guilt and shame attach to parents' unemployment and inability to provide, and prenatal and early-life stress carries forward into poorer health, lower academic attainment and reduced income decades later."}, {"title": "COVID-19 Pandemic", "period": "2020–present", "gi": 38, "risk": "High", "anchor": "Service Anchor", "diagnosis": "Anxiety, depression and PTSD rise from fear of illness, loss of routine and witnessing community grief. Social isolation breeds emotional regulation issues as peer interaction and supportive frameworks disappear, and parental stress — loss of income, food insecurity — is directly linked to higher risk of child abuse and psychological aggression inside homes."}, {"title": "Computers as Standard in School", "period": "The last 20 years", "gi": 52, "risk": "Moderate", "anchor": "Vocational Anchor", "diagnosis": "A slow event, not a sudden one: reduced attention span and cognitive overload as developing brains adapt to rapid visual stimulation that rewards jumping to the next task; interpersonal skills stunted by over-reliance on technology for communication, bringing detachment and reduced empathy; sleep and physical disorders associated with excessive screen time and blue light."}, {"title": "The Age of AI", "period": "Future / ongoing", "gi": 44, "risk": "Moderate", "anchor": "Vocational Anchor", "diagnosis": "AI anxiety and hopelessness: young adults fear AI will steal their entry-level jobs, truncating the career ladder and breeding dread about future viability. Reliance on AI for learning and support risks loneliness and technostress and further diminishes interpersonal skills, while the constant pressure to adapt to a rapidly changing landscape creates a sense of obsolescence."}, {"title": "The 2008 Great Recession", "period": "2008–2009 and its long tail", "gi": 36, "risk": "High", "anchor": "Financial Shield", "diagnosis": "Pattern-matched example (not from the uploads): the same financial-stress pathway the Depression case maps, at smaller scale — household financial stress flowing into child anxiety, schooling delayed or derailed, and a long earnings shadow over the cohort that came of age inside it."}, {"title": "The Tri-State Opioid & Overdose Crisis", "period": "2010s–present", "gi": 24, "risk": "Severe", "anchor": "Service Anchor", "diagnosis": "Pattern-matched example (not from the uploads): loss, grief and family breakdown moving through a community household by household — children losing parents and caregivers, isolation and trauma compounding, and whole streets learning to associate the valley with funerals."}];
+var PROPOSALS=[
+ {town:"Enfield",county:"White County, IL",concept:"East White County Beacon Hub",model:"One trusted building, four lights under one roof: a weekly food fill-up, a senior lunch day, a youth night, and a 211 / benefits sign-up desk — hosted by a church or the village, stocked through WADI and Tri-State Food Bank's mobile program.",why:"Enfield is the thinnest town on the map: the nearest mapped beacon is about 9.3 miles away in Carmi, and Enfield's own church pantry opens only on the 3rd Saturday, 8–10 a.m. — roughly two hours a month. A family that misses that window waits weeks."},
+ {town:"Uniontown",county:"Union County, KY",concept:"Uniontown Hope Satellite",model:"A satellite of the proven Hope Center pattern: a small pantry + clothing closet + one free community meal a week, in a church hall in Uniontown, supplied by the county's existing food ministry.",why:"Uniontown has no mapped beacon of its own; the nearest is about 6.4 miles away in Morganfield. The county's Hope Center gives out an average of 240,000 pounds of food a year — but families without a car feel every mile."},
+ {town:"Equality",county:"Gallatin County, IL",concept:"Gallatin Beacon Circuit — one hub, three spokes",model:"One circuit instead of three weak sites: Shawneetown's county pantry as the hub, with scheduled spoke days in Equality (pantry + welcome desk) and Ridgway (senior meal + youth afternoon), and a monthly mobile stop toward Omaha / New Haven.",why:"Gallatin is the valley's sparsest county: Equality's pantry opens Wednesdays 9–11 a.m. only. Distance — not willingness — is the enemy here; a circuit beats it without three buildings."},
+ {town:"Sturgis",county:"Union County, KY",concept:"Sturgis Youth & Family Beacon",model:"An after-school and family anchor at the Sturgis Community Center with First Christian Church: homework and trades-mentoring afternoons, a recovery-peer welcome, and one family food day a month.",why:"Sturgis has a community center and a Main Street church but only two mapped beacons within 10 miles and no youth-purpose point of its own. When a town has a building and a church but no daily youth anchor, idle hours and isolation win by default."},
+ {town:"Crossville",county:"White County, IL",concept:"Crossville Little Pantry + Mobile Market Stop",model:"The smallest franchise unit in the playbook: a 24/7 Little Free Pantry on a church or school lot (Feed Evansville's zero-barrier model), plus a monthly mobile grocery stop coordinated with We Love White County.",why:"Crossville's nearest mapped beacon is about 7.1 miles away, and it has no food point of its own — yet a church network already knows its families by name through the summer sack-lunch program. A little pantry costs almost nothing and never closes."},
+ {town:"Norris City",county:"White County, IL",concept:"Second Light — Norris City Family Room",model:"A second light beside the Roads Church pantry: a family room with benefits sign-up help, a clothing closet, and a weekly welcome table, so one trip meets food, clothing, and paperwork needs together.",why:"Norris City has just one beacon within 10 miles. One light is a start — a franchise standard asks for depth, so no town depends on a single door staying open."},
+ {town:"Oakland City",county:"Gibson County, IN",concept:"East Gibson Trades & Youth Beacon",model:"A trades-and-youth anchor built on the East Gibson Food Pantry and the public library: tool-lending, repair-help Saturdays, and mentoring that connects young people to the valley's durable work.",why:"Oakland City has two beacons within 10 miles and no youth-purpose point of its own — food is covered, purpose is thin. The next light here should be about work and belonging, not another pantry."}
+];
+var THINNEST=[{name:"Enfield, IL",miles:9.3},{name:"Crossville, IL",miles:7.1},{name:"Equality, IL",miles:6.5},{name:"Uniontown, KY",miles:6.4}];
+
+/* ---------- Franchise standard toggle ---------- */
+var townList=document.getElementById('townList'), summary=document.getElementById('reachSummary');
+function renderReach(reach){
+  var html='',met=0;
+  THINNEST.forEach(function(t){
+    var ok=t.miles<=reach; if(ok)met++;
+    var cls=ok?'ok':(t.miles<=reach+3?'thin':'gap');
+    var label=ok?'Meets the standard':(cls==='thin'?'Just outside':'Gap — plant here');
+    html+='<div class="townrow"><div><strong>'+t.name+'</strong> — nearest beacon '+t.miles.toFixed(1)+' miles</div><span class="badge '+cls+'">'+label+'</span></div>';
+  });
+  townList.innerHTML=html;
+  summary.textContent=met+' of the 4 thinnest towns meet a '+reach+'-mile standard. '+(met<4?'The other '+(4-met)+' are where the next beacons go.':'At this reach, even the thinnest towns are covered — tighten the standard and the work shows itself.');
+}
+document.querySelectorAll('[data-reach]').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('[data-reach]').forEach(function(x){x.setAttribute('aria-pressed','false')});
+    b.setAttribute('aria-pressed','true'); renderReach(parseInt(b.getAttribute('data-reach'),10));
+  });
+});
+renderReach(10);
+
+/* ---------- Beacons (all 61) ---------- */
+var cats=[],counties=[];
+BEACONS.forEach(function(b){ if(cats.indexOf(b.c)<0)cats.push(b.c); if(counties.indexOf(b.co)<0)counties.push(b.co); });
+cats.sort(); counties.sort();
+var bCat=document.getElementById('bCat'), bCounty=document.getElementById('bCounty');
+cats.forEach(function(c){var o=document.createElement('option');o.textContent=c;bCat.appendChild(o);});
+counties.forEach(function(c){var o=document.createElement('option');o.textContent=c+' County';o.value=c;bCounty.appendChild(o);});
+var grid=document.getElementById('beaconGrid');
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+var beaconCards=[];
+grid.innerHTML=BEACONS.map(function(b,i){
+  return '<article class="card beacon"><h3><span class="pinnum">'+(i+1)+'</span>'+esc(b.n)+'</h3><p><strong>'+esc(b.p)+'</strong> · '+esc(b.a)+'</p><p>'+esc(b.d)+'</p><p class="kv">'+(b.ph?('☎ '+esc(b.ph)):'')+(b.w?(' · <a href="'+esc(b.w)+'" target="_blank" rel="noopener">Website</a>'):'')+'</p><span class="tag">'+esc(b.c)+'</span><span class="tag">'+esc(b.co)+' County</span></article>';
+}).join('');
+beaconCards=Array.prototype.slice.call(grid.children);
+function renderBeacons(){
+  var q=(document.getElementById('bSearch').value||'').toLowerCase();
+  var cat=bCat.value, co=bCounty.value, shown=0;
+  BEACONS.forEach(function(b,i){
+    var hay=(b.n+' '+b.p+' '+b.c+' '+b.co+' '+b.d+' '+b.a).toLowerCase();
+    var show=!(q&&hay.indexOf(q)===-1)&&!(cat&&b.c!==cat)&&!(co&&b.co!==co);
+    beaconCards[i].classList.toggle('hidden',!show);
+    if(show)shown++;
+  });
+  document.getElementById('beaconNone').classList.toggle('hidden',shown>0);
+  document.getElementById('beaconCount').textContent='Showing '+shown+' of '+BEACONS.length+' beacons.';
+}
+['bSearch','bCat','bCounty'].forEach(function(id){document.getElementById(id).addEventListener('input',renderBeacons);});
+renderBeacons();
+
+/* ---------- Beacons map (pins synced with the cards, like the full iCARE) ---------- */
+(function(){
+  var el=document.getElementById('beaconMap');
+  function showFallback(){
+    el.classList.add('hidden');
+    document.getElementById('beaconMapFallback').classList.remove('hidden');
+  }
+  if(!window.MapHelpers||!window.HatchMaps){ showFallback(); return; }
+  var places=BEACONS.map(function(b){
+    var parts=b.p.split(',');
+    var town=(parts[0]||'').trim();
+    var region=(((parts[1]||'').trim().split(/\s+/))[0]||'');
+    return {label:b.n, address:b.a, locality:town, region:region, lat:b.lat, lng:b.lng};
+  });
+  try{
+    var isDark=false;
+    try{ isDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches; }catch(e2){}
+    var mounted=MapHelpers.mountPlaceListMap(el,{places:places, rows:beaconCards, baseStyle:isDark?'dark':'light'},showFallback);
+    if(mounted===null){ showFallback(); }
+  }catch(e){ showFallback(); }
+})();
+
+/* ---------- Coverage: all towns + proposals ---------- */
+document.getElementById('allTowns').innerHTML=TOWNS_ALL.map(function(t){
+  var st=t.nearest<=1?'Covered':(t.nearest<=5?'Thin':'Gap — plant here');
+  var cls=t.nearest<=1?'ok':(t.nearest<=5?'thin':'gap');
+  return '<div class="townrow"><div><strong>'+esc(t.name)+', '+esc(t.state)+'</strong> — '+esc(t.county)+' County · nearest beacon '+t.nearest.toFixed(1)+' mi · '+t.within10+' within 10 mi</div><span class="badge '+cls+'">'+st+'</span></div>';
+}).join('');
+document.getElementById('proposalGrid').innerHTML=PROPOSALS.map(function(p,i){
+  return '<article class="card"><h3>'+(i+1)+' · '+esc(p.town)+' — '+esc(p.concept)+'</h3><p><strong>'+esc(p.county)+'</strong></p><p><strong>Model:</strong> '+esc(p.model)+'</p><p><strong>Why here:</strong> '+esc(p.why)+'</p></article>';
+}).join('');
+
+/* ---------- Businesses ---------- */
+document.getElementById('bizGrid').innerHTML=BIZ.map(function(b){
+  var stars=''; var s5=Math.round(b.lh/20); for(var i=0;i<5;i++) stars+= i<s5?'★':'☆';
+  var dims=Object.keys(b.dims).map(function(k){
+    return '<div class="kv" style="text-transform:capitalize">'+k+' — '+b.dims[k]+'/100</div><div class="dimbar"><i style="width:'+b.dims[k]+'%"></i></div>';
+  }).join('');
+  return '<article class="card"><h3>'+esc(b.n)+'</h3><p><strong>'+esc(b.t)+'</strong> · '+esc(b.k)+'</p><p>'+esc(b.offers)+'</p>'+dims+'<div class="stars" aria-label="Lighthouse rating '+s5+' of 5">'+stars+'</div><p>Lighthouse score <strong>'+b.lh+'/100</strong> · Net verdict: <span class="badge '+(b.verdict==='Positive'?'ok':(b.verdict==='Mixed'?'thin':'neg'))+'">'+b.verdict+' ('+b.avg+'/100)</span></p></article>';
+}).join('');
+
+/* ---------- Grants ---------- */
+document.getElementById('grantGrid').innerHTML=GRANTS.map(function(g){
+  return '<article class="card"><h3>'+esc(g.n)+'</h3><p><strong>'+esc(g.agency)+'</strong></p><p>'+esc(g.detail)+'</p><p class="kv"><strong>Who:</strong> '+esc(g.who)+'</p><span class="tag">'+esc(g.jur)+'</span><span class="tag">'+esc(g.cat)+'</span>'+(g.url?'<p style="margin-top:8px"><a href="'+esc(g.url)+'" target="_blank" rel="noopener">Official page ↗</a></p>':'')+'</article>';
+}).join('');
+
+/* ---------- Counties ---------- */
+document.getElementById('countyList').innerHTML=COUNTIES.map(function(c){
+  var doing=c.doing.map(function(x){return '<li>'+esc(x)+'</li>';}).join('');
+  var needs=c.needs.map(function(x){return '<li>'+esc(x)+'</li>';}).join('');
+  return '<details class="card"><summary>'+esc(c.county)+' County, '+esc(c.state)+' — county seat: '+esc(c.seat)+'</summary><p class="kv" style="margin-top:8px">'+esc(c.hazard)+' · <a href="'+esc(c.url)+'" target="_blank" rel="noopener">Official county site ↗</a></p><p><strong>What they are doing</strong></p><ul>'+doing+'</ul><p><strong>What they need</strong></p><ul>'+needs+'</ul></details>';
+}).join('');
+
+/* ---------- Library ---------- */
+document.getElementById('caseGrid').innerHTML=CASES.map(function(c){
+  return '<article class="card"><h3>'+esc(c.title)+'</h3><p><strong>'+esc(c.period)+'</strong> · Generational Integrity <strong>'+c.gi+'/100</strong> · '+esc(c.risk)+' generational risk</p><div class="dimbar"><i style="width:'+c.gi+'%"></i></div><p>'+esc(c.diagnosis)+'</p><p class="kv">Primary answer in iCARE: <strong>'+esc(c.anchor)+'</strong></p></article>';
+}).join('');
+
+/* ---------- Downloads helper ---------- */
+function download(name,text,type){
+  var blob=new Blob([text],{type:(type||'text/plain')+';charset=utf-8'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href); a.remove();},400);
+}
+function beaconLines(){ return BEACONS.map(function(b,i){return (i+1)+'. '+b.n+' — '+b.p+' ('+b.c+', '+b.co+' County)\n   '+b.a+' · '+(b.ph||'')+'\n   '+b.d;}).join('\n\n'); }
+function pocketText(){
+  return "iCARE — FAMILY POCKET GUIDE\nTri-State River Valley\n\nNEED HELP NOW?\nEmergency: 911\nCrisis & suicide help: 988 (call or text)\nFood, rent & local help: 211 (free, 24/7)\n\nTHE FRANCHISE OF GRACE\nTreat God's Love, Grace, and Mercy like a franchise:\nno one in the valley should be far from a beacon of help and hope.\nThinnest towns right now: Enfield IL (~9.3 mi to nearest beacon),\nCrossville IL (~7.1), Equality IL (~6.5), Uniontown KY (~6.4).\n\nBE A BEACON THIS WEEK\n1. Notice who near you is lonely or struggling.\n2. Show up in person — a meal, a ride, a visit.\n3. Forgive, and say so. A mistake is not a whole story.\n4. Connect them to a beacon, or call 211 together.\n5. Share the good news when you see it.\n\nThe song of this page: \"Oak Grove Mercy\" by Anthony Tucker.\n\nIf we are all God's children, then it's important to act like it.\n";
+}
+document.getElementById('dlGuide').addEventListener('click',function(){ download('i-care-family-pocket-guide.txt',pocketText()); });
+document.getElementById('dlBeacons').addEventListener('click',function(){
+  download('i-care-beacon-list.txt',"iCARE — BEACONS OF LIGHT (all 61)\nSnapshot: November 2026 · Call 211 to confirm hours before you go.\n\n"+beaconLines()+"\n");
+});
+
+/* ---------- Document Center ---------- */
+function docContent(kind){
+  if(kind==='pocket') return {title:'iCARE — Family Pocket Guide', body:pocketText()};
+  if(kind==='beacons') return {title:'iCARE — Beacon Directory (all 61)', body:"iCARE — BEACONS OF LIGHT\nSnapshot: November 2026 · Call 211 to confirm hours before you go.\n\n"+beaconLines()};
+  if(kind==='coverage'){
+    var towns=TOWNS_ALL.map(function(t){return t.name+', '+t.state+' ('+t.county+' Co.) — nearest beacon '+t.nearest.toFixed(1)+' mi, '+t.within10+' within 10 mi';}).join('\n');
+    var props=PROPOSALS.map(function(p,i){return (i+1)+'. '+p.town+' ('+p.county+') — '+p.concept+'\n   Model: '+p.model+'\n   Why here: '+p.why;}).join('\n\n');
+    return {title:'Franchise of Grace — Coverage & Planting Plan', body:"Treat God's love, grace and mercy like a franchise: required density, every territory covered or it does not count.\n\nALL 22 TOWNS\n"+towns+"\n\nTHE SEVEN NEXT SITES\n"+props};
+  }
+  if(kind==='business'){
+    var lines=BIZ.map(function(b){return b.n+' — '+b.k+', '+b.t+'\n   Net verdict: '+b.verdict+' ('+b.avg+'/100) · Lighthouse '+b.lh+'/100\n   '+b.offers;}).join('\n\n');
+    return {title:'Business Impact Summary — 12 Analyses', body:"Scores are iCARE's editorial assessment of each business's type and public offer — not reviews of the owners.\n\n"+lines};
+  }
+  if(kind==='grants'){
+    var gl=GRANTS.map(function(g,i){return (i+1)+'. '+g.n+' ('+g.jur+')\n   '+g.detail+'\n   '+(g.url||'');}).join('\n\n');
+    return {title:'Grants & Funding Directory', body:"Always confirm eligibility and deadlines in the current official notice (NOFO).\n\n"+gl};
+  }
+  if(kind==='counties'){
+    var cl=COUNTIES.map(function(c){return c.county+' County, '+c.state+' — seat: '+c.seat+'\n'+c.hazard+'\nDOING:\n- '+c.doing.join('\n- ')+'\nNEEDS:\n- '+c.needs.join('\n- ');}).join('\n\n');
+    return {title:'County Briefs — Doing & Needs', body:cl};
+  }
+  if(kind==='library'){
+    var cs=CASES.map(function(c){return c.title+' ('+c.period+') — GI '+c.gi+'/100, '+c.risk+' risk\nPrimary answer: '+c.anchor+'\n'+c.diagnosis;}).join('\n\n');
+    return {title:'Historical Evidence Library — Six Case Files', body:cs};
+  }
+  return {title:'iCARE — Family Pocket Guide', body:pocketText()};
+}
+function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'document';}
+function makePdf(doc){
+  var msg=document.getElementById('docMsg');
+  if(!window.jspdf||!window.jspdf.jsPDF){ msg.textContent='The PDF maker could not load (it needs a network connection). The Word and text downloads work offline — try one of those.'; return; }
+  var pdf=new window.jspdf.jsPDF({unit:'pt',format:'letter'});
+  var lines=pdf.splitTextToSize(doc.body,500);
+  pdf.setFont('times','bold'); pdf.setFontSize(17);
+  var tlines=pdf.splitTextToSize(doc.title,500); pdf.text(tlines,56,64);
+  pdf.setFont('times','normal'); pdf.setFontSize(11.5);
+  var y=64+tlines.length*20+8;
+  lines.forEach(function(ln){ if(y>740){ pdf.addPage(); y=64; } pdf.text(ln,56,y); y+=15; });
+  pdf.save(slug(doc.title)+'.pdf'); msg.textContent='PDF downloaded: '+doc.title;
+}
+function makeWord(doc){
+  var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>'+esc(doc.title)+'</title></head><body><h1>'+esc(doc.title)+'</h1><pre style="font-family:Georgia,serif;font-size:12pt;white-space:pre-wrap">'+esc(doc.body)+'</pre></body></html>';
+  download(slug(doc.title)+'.doc',html,'application/msword');
+  document.getElementById('docMsg').textContent='Word document downloaded: '+doc.title;
+}
+function makeTxt(doc){ download(slug(doc.title)+'.txt',doc.title+'\n\n'+doc.body); document.getElementById('docMsg').textContent='Text file downloaded: '+doc.title; }
+document.getElementById('docPdf').addEventListener('click',function(){ makePdf(docContent(document.getElementById('docType').value)); });
+document.getElementById('docWord').addEventListener('click',function(){ makeWord(docContent(document.getElementById('docType').value)); });
+document.getElementById('docTxt').addEventListener('click',function(){ makeTxt(docContent(document.getElementById('docType').value)); });
+function freeDoc(){
+  var t=document.getElementById('freeTitle').value.trim()||'Untitled document';
+  var b=document.getElementById('freeBody').value.trim()||'(No text written yet.)';
+  return {title:t, body:b+'\n\n— Made with the iCARE Family Document Center'};
+}
+document.getElementById('freePdf').addEventListener('click',function(){ makePdf(freeDoc()); });
+document.getElementById('freeWord').addEventListener('click',function(){ makeWord(freeDoc()); });
+document.getElementById('freeTxt').addEventListener('click',function(){ makeTxt(freeDoc()); });
+
+/* ---------- Compact menu (slide-over) ---------- */
+(function(){
+  var btn=document.getElementById('menuBtn'), drawer=document.getElementById('siteMenu'), backdrop=document.getElementById('menuBackdrop'), closeBtn=document.getElementById('menuClose');
+  if(!btn||!drawer) return;
+  function openMenu(){ drawer.classList.remove('hidden'); backdrop.classList.remove('hidden'); btn.setAttribute('aria-expanded','true'); if(closeBtn) closeBtn.focus(); }
+  function closeMenu(){ drawer.classList.add('hidden'); backdrop.classList.add('hidden'); btn.setAttribute('aria-expanded','false'); }
+  btn.addEventListener('click',function(){ drawer.classList.contains('hidden')?openMenu():closeMenu(); });
+  if(closeBtn) closeBtn.addEventListener('click',closeMenu);
+  if(backdrop) backdrop.addEventListener('click',closeMenu);
+  drawer.querySelectorAll('a').forEach(function(a){ a.addEventListener('click',closeMenu); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeMenu(); });
+})();
+
+/* ---------- Song player ---------- */
+var audio=document.getElementById('songAudio'), ppBtn=document.getElementById('ppBtn'), heroPlay=document.getElementById('heroPlay');
+var prog=document.getElementById('prog'), vol=document.getElementById('vol'), ptime=document.getElementById('ptime');
+audio.volume=0.5;
+function fmt(s){ if(!isFinite(s)) return '0:00'; s=Math.max(0,Math.floor(s)); return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }
+var playerFab=document.getElementById('playerFab'), playerPanel=document.getElementById('playerPanel'), fabIcon=document.getElementById('fabIcon'), playerBubble=document.getElementById('playerBubble'), playerCollapse=document.getElementById('playerCollapse');
+var bubbleTimer=null;
+function setPlayerExpanded(exp){
+  if(!playerPanel||!playerFab) return;
+  playerPanel.classList.toggle('hidden',!exp);
+  playerFab.setAttribute('aria-expanded',exp?'true':'false');
+  playerFab.setAttribute('aria-label',exp?'Song player is open — Oak Grove Mercy':'Open song player — Oak Grove Mercy');
+  if(exp&&playerBubble) playerBubble.classList.add('hidden');
+}
+function showBubble(){
+  if(!playerBubble) return;
+  playerBubble.classList.remove('hidden');
+  if(bubbleTimer) clearTimeout(bubbleTimer);
+  bubbleTimer=setTimeout(function(){ playerBubble.classList.add('hidden'); },2600);
+}
+function syncPlayUI(){
+  var playing=!audio.paused&&!audio.ended;
+  ppBtn.textContent=playing?'❚❚':'▶'; ppBtn.setAttribute('aria-label',playing?'Pause Oak Grove Mercy':'Play Oak Grove Mercy');
+  if(fabIcon) fabIcon.textContent=playing?'❚❚':'▶';
+  if(playerFab) playerFab.setAttribute('aria-label',(playing?'Pause Oak Grove Mercy — ':'Play Oak Grove Mercy — ')+'tap chevron to open controls');
+  heroPlay.textContent=playing?'❚❚ Pause “Oak Grove Mercy”':'▶ Play “Oak Grove Mercy”';
+}
+function togglePlay(){ if(audio.paused){ audio.play(); } else { audio.pause(); } }
+ppBtn.addEventListener('click',togglePlay);
+heroPlay.addEventListener('click',togglePlay);
+if(playerFab){
+  playerFab.addEventListener('click',function(){
+    var isOpen=playerPanel&&!playerPanel.classList.contains('hidden');
+    setPlayerExpanded(!isOpen);
+  });
+}
+if(playerCollapse){ playerCollapse.addEventListener('click',function(){ setPlayerExpanded(false); }); }
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') setPlayerExpanded(false); });
+audio.addEventListener('play',syncPlayUI); audio.addEventListener('pause',syncPlayUI); audio.addEventListener('ended',syncPlayUI);
+audio.addEventListener('loadedmetadata',function(){ ptime.textContent='Anthony Tucker · 0:00 / '+fmt(audio.duration); });
+audio.addEventListener('timeupdate',function(){
+  if(audio.duration){ prog.value=(audio.currentTime/audio.duration)*100; }
+  ptime.textContent='Anthony Tucker · '+fmt(audio.currentTime)+' / '+fmt(audio.duration);
+});
+prog.addEventListener('input',function(){ if(audio.duration){ audio.currentTime=(prog.value/100)*audio.duration; } });
+vol.addEventListener('input',function(){ audio.volume=parseFloat(vol.value); audio.muted=false; document.getElementById('muteBtn').setAttribute('aria-pressed','false'); document.getElementById('muteBtn').textContent='Mute'; });
+document.getElementById('muteBtn').addEventListener('click',function(){
+  audio.muted=!audio.muted; this.setAttribute('aria-pressed',audio.muted?'true':'false'); this.textContent=audio.muted?'Unmute':'Mute';
+});
+document.getElementById('loopBtn').addEventListener('click',function(){
+  audio.loop=!audio.loop; this.setAttribute('aria-pressed',audio.loop?'true':'false'); this.textContent=audio.loop?'Loop on':'Loop off';
+});
+syncPlayUI();
+</script>
+</body>
+</html>
