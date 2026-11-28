@@ -1,0 +1,58 @@
+{
+  "provenance": {
+    "source": "iCARE family version index.html, November 2026 snapshot",
+    "as_of": "2026-11",
+    "source_url": null
+  },
+  "count": 6,
+  "rows": [
+    {
+      "title": "The Great Depression",
+      "period": "1929–1939",
+      "gi_score": 28,
+      "risk": "High",
+      "primary_answer": "Financial Shield",
+      "diagnosis": "Deep-seated anxiety and pessimism settle into children who grow up fast — forced to forego schooling or take on parental roles. Guilt and shame attach to parents' unemployment and inability to provide, and prenatal and early-life stress carries forward into poorer health, lower academic attainment and reduced income decades later."
+    },
+    {
+      "title": "COVID-19 Pandemic",
+      "period": "2020–present",
+      "gi_score": 38,
+      "risk": "High",
+      "primary_answer": "Service Anchor",
+      "diagnosis": "Anxiety, depression and PTSD rise from fear of illness, loss of routine and witnessing community grief. Social isolation breeds emotional regulation issues as peer interaction and supportive frameworks disappear, and parental stress — loss of income, food insecurity — is directly linked to higher risk of child abuse and psychological aggression inside homes."
+    },
+    {
+      "title": "Computers as Standard in School",
+      "period": "The last 20 years",
+      "gi_score": 52,
+      "risk": "Moderate",
+      "primary_answer": "Vocational Anchor",
+      "diagnosis": "A slow event, not a sudden one: reduced attention span and cognitive overload as developing brains adapt to rapid visual stimulation that rewards jumping to the next task; interpersonal skills stunted by over-reliance on technology for communication, bringing detachment and reduced empathy; sleep and physical disorders associated with excessive screen time and blue light."
+    },
+    {
+      "title": "The Age of AI",
+      "period": "Future / ongoing",
+      "gi_score": 44,
+      "risk": "Moderate",
+      "primary_answer": "Vocational Anchor",
+      "diagnosis": "AI anxiety and hopelessness: young adults fear AI will steal their entry-level jobs, truncating the career ladder and breeding dread about future viability. Reliance on AI for learning and support risks loneliness and technostress and further diminishes interpersonal skills, while the constant pressure to adapt to a rapidly changing landscape creates a sense of obsolescence."
+    },
+    {
+      "title": "The 2008 Great Recession",
+      "period": "2008–2009 and its long tail",
+      "gi_score": 36,
+      "risk": "High",
+      "primary_answer": "Financial Shield",
+      "diagnosis": "Pattern-matched example (not from the uploads): the same financial-stress pathway the Depression case maps, at smaller scale — household financial stress flowing into child anxiety, schooling delayed or derailed, and a long earnings shadow over the cohort that came of age inside it."
+    },
+    {
+      "title": "The Tri-State Opioid & Overdose Crisis",
+      "period": "2010s–present",
+      "gi_score": 24,
+      "risk": "Severe",
+      "primary_answer": "Service Anchor",
+      "diagnosis": "Pattern-matched example (not from the uploads): loss, grief and family breakdown moving through a community household by household — children losing parents and caregivers, isolation and trauma compounding, and whole streets learning to associate the valley with funerals."
+    }
+  ]
+}

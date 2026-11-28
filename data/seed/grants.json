@@ -1,0 +1,163 @@
+{
+  "provenance": {
+    "source": "iCARE family version index.html, November 2026 snapshot",
+    "as_of": "2026-11",
+    "source_url": null
+  },
+  "count": 17,
+  "rows": [
+    {
+      "name": "Tri-State River Valley Grant Matrix",
+      "agency": "Community project by Anthony Tucker — free public tool",
+      "jurisdiction": "Tri-State",
+      "category": "Jobs, Business & Learning",
+      "who": "Counties, cities, towns, townships, utilities, fire/EMS and public-service departments",
+      "detail": "101 curated funding pathways across 9 counties at the Ohio–Wabash confluence, with official program links, forms & guidance, a project-packet drafter, a cost-share model (for example a $1,000,000 project at 75% federal leaves a $250,000 local share — illustrative only), and a personal pipeline to track each program from Prospects to Submitted. No account needed. A county match is NOT an eligibility decision — always confirm in the current NOFO.",
+      "source_url": "https://atphobia22.github.io/Tri-State-Grant-Matrix/"
+    },
+    {
+      "name": "Grant Matrix — source & documentation (GitHub)",
+      "agency": "GitHub · ATphobia22/Tri-State-Grant-Matrix",
+      "jurisdiction": "Tri-State",
+      "category": "Jobs, Business & Learning",
+      "who": "Officials, grant writers, and anyone checking where the data comes from",
+      "detail": "The full public repository: README with a five-minute introduction, the eight site sections (Find grants, My pipeline, Source directory, Forms & resources, Document generator, Cost-share model, Public meeting records, Source updates), and the boundaries — it prepares applications, it never submits or certifies them.",
+      "source_url": "https://github.com/ATphobia22/Tri-State-Grant-Matrix"
+    },
+    {
+      "name": "Owner Occupied Rehabilitation Program (CDBG)",
+      "agency": "Indiana Office of Community & Rural Affairs (OCRA) · in.gov",
+      "jurisdiction": "Indiana",
+      "category": "Housing & Home Repair",
+      "who": "Non-entitlement cities, towns and counties applying on behalf of homeowners",
+      "detail": "Communities establish local home-repair programs funded by this grant: up to $350,000 for cities/towns and $500,000 for counties, up to $25,000 per home, with a 10% local match. Homeowners get help through their community's program — ask your city, town or county if they run one, or contact OCRA's CDBG team.",
+      "source_url": "https://www.in.gov/ocra/cdbg/owner-occupied-rehabilitation-program/"
+    },
+    {
+      "name": "CDBG Construction Grants",
+      "agency": "Indiana OCRA · in.gov",
+      "jurisdiction": "Indiana",
+      "category": "Water & Infrastructure",
+      "who": "Rural units of local government",
+      "detail": "Federal HUD Community Development Block Grant funds distributed by the State of Indiana to rural communities. Five construction grant types; Public Facilities awards up to $750,000 with a 10% local match. Two rounds a year through the Indiana Electronic Grants Management System (eGMS).",
+      "source_url": "https://www.in.gov/ocra/cdbg/cdbg-construction-grants/"
+    },
+    {
+      "name": "CDBG Planning Grants",
+      "agency": "Indiana OCRA · in.gov",
+      "jurisdiction": "Indiana",
+      "category": "Community Buildings",
+      "who": "Non-entitlement cities, counties and incorporated towns",
+      "detail": "Planning money so a community can design the project before it builds it. Utility studies up to $30,000 (one utility), $60,000 (two) or $90,000 (three); comprehensive plans up to $50,000–$60,000 by population. Minimum 8% local match; projects complete within 12 months of award.",
+      "source_url": "http://www.in.gov/ocra/cdbg/planning-grants"
+    },
+    {
+      "name": "FSSA Benefits Portal — SNAP, TANF & Medicaid",
+      "agency": "Indiana Family & Social Services Administration · in.gov",
+      "jurisdiction": "Indiana",
+      "category": "Food, Cash & Health",
+      "who": "Indiana families and individuals",
+      "detail": "Indiana's one door for food, cash and health benefits: apply, continue an unfinished application, check your case, print proof of eligibility, and report changes — any time, from any device. One application screens you for SNAP, TANF and health coverage together.",
+      "source_url": "https://www.in.gov/fssa/create-a-benefits-portal-account"
+    },
+    {
+      "name": "Community Development Block Grant (CDBG)",
+      "agency": "Kentucky Department for Local Government (DLG) · ky.gov",
+      "jurisdiction": "Kentucky",
+      "category": "Community Buildings",
+      "who": "Kentucky cities and counties (non-entitlement communities)",
+      "detail": "Kentucky DLG administers about $26 million a year in federal HUD CDBG funds (2026 cycle: $25,894,683). Program areas include Community Projects (up to $750,000 per community — senior centers, crisis centers, fire stations), Housing, Economic Development, Public Facilities, Public Services (Recovery Kentucky) and the Community Emergency Relief Fund. Every project must benefit low- and moderate-income people, prevent slum/blight, or meet an urgent need.",
+      "source_url": "https://dlg.ky.gov/grants/federal/cdbg/Pages/default.aspx"
+    },
+    {
+      "name": "Federal Grants Hub — DLG deadlines & programs",
+      "agency": "Kentucky Department for Local Government · ky.gov",
+      "jurisdiction": "Kentucky",
+      "category": "Flood & Resilience",
+      "who": "Kentucky local governments and Area Development Districts",
+      "detail": "One ky.gov page with the live application windows: Appalachian Regional Commission pre-applications, Land & Water Conservation Fund and Recreational Trails (Aug 1 – Oct 30, 2026), and CDBG windows by program area (Housing, Economic Development and Public Services run to Jan 30, 2027). Also covers CDBG-DR long-term disaster recovery — housing, economy and infrastructure after a disaster.",
+      "source_url": "https://dlg.ky.gov/grants/federal/Pages/default.aspx"
+    },
+    {
+      "name": "Forestry Grant Opportunities — Fire & Community Trees",
+      "agency": "Kentucky Energy & Environment Cabinet, Division of Forestry · ky.gov",
+      "jurisdiction": "Kentucky",
+      "category": "Fire & Public Safety",
+      "who": "Rural volunteer fire departments and communities of 10,000 or fewer",
+      "detail": "Volunteer Fire Assistance grants of $1,000–$5,000 on a 50/50 reimbursement for Nomex clothing, pumps, hoses, tanks and protective gear — plus a Natural Disaster version for departments hurt by a recent disaster, Firewise USA community grants (Oct 1 – Jun 30 cycle), and the Urban & Community Forestry Assistance Grant. New VFA funding expected early 2027.",
+      "source_url": "https://Eec.ky.gov/Natural-Resources/Forestry/Pages/Grant-Opportunities.aspx"
+    },
+    {
+      "name": "Competitive Grants — Kentucky Dept. of Education",
+      "agency": "Kentucky Department of Education · ky.gov",
+      "jurisdiction": "Kentucky",
+      "category": "Jobs, Business & Learning",
+      "who": "School districts, schools and education partners",
+      "detail": "Current RFAs include the FY27 21st Century Community Learning Centers grant ($95,000–$150,000 per year for up to 5 years, due Jan 26, 2027) for after-school and summer learning in high-poverty schools, and the FY27 Community Education RFA ($60,000 per district, due Jan 28, 2027) that opens school facilities and programs to the whole community.",
+      "source_url": "https://www.education.ky.gov/districts/business/pages/competitive%20grants%20from%20kde.aspx"
+    },
+    {
+      "name": "DCEO Grant Opportunities — Apply for Funding",
+      "agency": "Illinois Dept. of Commerce & Economic Opportunity · illinois.gov",
+      "jurisdiction": "Illinois",
+      "category": "Jobs, Business & Learning",
+      "who": "Illinois communities, businesses and nonprofits",
+      "detail": "Illinois' live funding board. Open rounds listed include the Illinois Grocery Initiative — New Stores in Food Deserts (due Dec 9, 2026) and Grocery Rescue (due Jun 30, 2027) to keep fresh food in low-access towns, and the Energy Transition Community Grant (due Jan 4, 2027) for communities facing a plant retirement or transition.",
+      "source_url": "https://dceo.illinois.gov/aboutdceo/grantopportunities/grants.html"
+    },
+    {
+      "name": "Help Illinois Families — LIHEAP & Community Services (CSBG)",
+      "agency": "Illinois DCEO · illinois.gov",
+      "jurisdiction": "Illinois",
+      "category": "Families & Crisis Help",
+      "who": "Income-eligible Illinois households, through their local Community Action Agency",
+      "detail": "Illinois' FY27 budget funds LIHEAP and CSBG through local agencies in every county. LIHEAP applications run Oct 1, 2026 – Aug 13, 2027 (or until funds run out); CSBG runs Jan 1 – Dec 31. Start with the Help Illinois Families Request for Services form — your local agency then contacts you to apply. There is never a fee; anyone charging one is a scam (HHS Fraud Hotline 1-800-447-8477).",
+      "source_url": "https://dceo.illinois.gov/communityservices/homeweatherization/communityactionagencies/helpillinoisfamilies.html"
+    },
+    {
+      "name": "Grants.gov — Search All Federal Grants",
+      "agency": "U.S. Dept. of Health & Human Services · grants.gov",
+      "jurisdiction": "Federal",
+      "category": "Jobs, Business & Learning",
+      "who": "Governments, nonprofits, schools, businesses — and the few programs open to individuals",
+      "detail": "The federal clearinghouse: search by keyword, agency, eligibility or Assistance Listing number, save searches, and get email alerts for new opportunities. Honest note from Grants.gov itself: most funding is for organizations, and no federal grant pays personal expenses — for household help, use the state benefit doors in this directory (FSSA, kynect, Illinois ABE via DCEO) and dial 211.",
+      "source_url": "https://grants.gov/help/search-grants/search-grants-tab"
+    },
+    {
+      "name": "FEMA Hazard Mitigation Assistance",
+      "agency": "Federal Emergency Management Agency · fema.gov",
+      "jurisdiction": "Federal",
+      "category": "Flood & Resilience",
+      "who": "States, local, tribal and territorial governments (homeowners apply through their community)",
+      "detail": "Three mitigation programs: the Hazard Mitigation Grant Program (after a Presidential disaster declaration), Pre-Disaster Mitigation, and Flood Mitigation Assistance. FEMA typically pays up to 75% of a mitigation project; the community covers the rest. Homeowners cannot apply directly — your city or county sponsors the application through the state, which is exactly the kind of project the Grant Matrix pipeline is built to organize.",
+      "source_url": "https://hazards.fema.gov/femaportal/mapmod/funding/funding.htm"
+    },
+    {
+      "name": "FEMA Pre-Disaster Mitigation — FY2026 resilience funding",
+      "agency": "Federal Emergency Management Agency · fema.gov",
+      "jurisdiction": "Federal",
+      "category": "Flood & Resilience",
+      "who": "Communities named in the FY2026 appropriation, via their state",
+      "detail": "FEMA announced more than $189 million nationwide for 125 congressionally named Pre-Disaster Mitigation projects in 40 states — drainage improvements, pump stations, backup generators and dam safety among them. Named communities apply through FEMA GO under the Grants.gov NOFO. A live example of why mitigation money rewards communities that have a project packet ready.",
+      "source_url": "https://www.fema.gov/press-release/20260623/more-161-million-available-pre-disaster-mitigation-resilience-projects"
+    },
+    {
+      "name": "USDA Rural Development — Federal Funding Opportunities",
+      "agency": "U.S. Department of Agriculture, Rural Development · usda.gov",
+      "jurisdiction": "Federal",
+      "category": "Community Buildings",
+      "who": "Rural communities of 20,000 or fewer, public bodies and nonprofits",
+      "detail": "USDA RD's live board of open windows: Community Facilities Direct Loans & Grants (schools, public safety, health care, community buildings), Emergency Community Water Assistance, Rural Energy for America, housing repair and more. Smaller communities with the lowest incomes qualify for the highest grant shares — up to 75% for towns of 5,000 or fewer.",
+      "source_url": "https://www.rd.usda.gov/newsroom/federal-funding-opportunities"
+    },
+    {
+      "name": "USDA Rural Economic Development Loans & Grants (REDLG)",
+      "agency": "U.S. Department of Agriculture, Rural Development · usda.gov",
+      "jurisdiction": "Federal",
+      "category": "Jobs, Business & Learning",
+      "who": "Local electric/telecom utilities passing funds through to local businesses",
+      "detail": "USDA lends at 0% interest through your local utility to businesses that create or keep rural jobs (up to $1 million), and grants up to $300,000 seed a revolving loan fund (20% utility match). Projects must sit in a rural area or town under 50,000 people. Applications are accepted through your local USDA office year-round.",
+      "source_url": "https://www.rd.usda.gov/programs-services/business-programs/rural-economic-development-loan-grant-programs"
+    }
+  ]
+}

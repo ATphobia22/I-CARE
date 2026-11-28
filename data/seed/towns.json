@@ -1,0 +1,164 @@
+{
+  "provenance": {
+    "source": "iCARE family version index.html, November 2026 snapshot",
+    "as_of": "2026-11",
+    "source_url": null
+  },
+  "count": 22,
+  "rows": [
+    {
+      "name": "Mount Vernon",
+      "state": "IN",
+      "county": "Posey",
+      "nearest_beacon_miles": 0.0,
+      "beacons_within_10_miles": 20
+    },
+    {
+      "name": "New Harmony",
+      "state": "IN",
+      "county": "Posey",
+      "nearest_beacon_miles": 0.1,
+      "beacons_within_10_miles": 4
+    },
+    {
+      "name": "Poseyville",
+      "state": "IN",
+      "county": "Posey",
+      "nearest_beacon_miles": 0.1,
+      "beacons_within_10_miles": 3
+    },
+    {
+      "name": "Evansville",
+      "state": "IN",
+      "county": "Vanderburgh",
+      "nearest_beacon_miles": 1.0,
+      "beacons_within_10_miles": 7
+    },
+    {
+      "name": "Princeton",
+      "state": "IN",
+      "county": "Gibson",
+      "nearest_beacon_miles": 0.0,
+      "beacons_within_10_miles": 6
+    },
+    {
+      "name": "Fort Branch",
+      "state": "IN",
+      "county": "Gibson",
+      "nearest_beacon_miles": 0.1,
+      "beacons_within_10_miles": 6
+    },
+    {
+      "name": "Oakland City",
+      "state": "IN",
+      "county": "Gibson",
+      "nearest_beacon_miles": 0.2,
+      "beacons_within_10_miles": 2
+    },
+    {
+      "name": "Boonville",
+      "state": "IN",
+      "county": "Warrick",
+      "nearest_beacon_miles": 0.3,
+      "beacons_within_10_miles": 5
+    },
+    {
+      "name": "Chandler",
+      "state": "IN",
+      "county": "Warrick",
+      "nearest_beacon_miles": 0.4,
+      "beacons_within_10_miles": 5
+    },
+    {
+      "name": "Henderson",
+      "state": "KY",
+      "county": "Henderson",
+      "nearest_beacon_miles": 0.3,
+      "beacons_within_10_miles": 5
+    },
+    {
+      "name": "Morganfield",
+      "state": "KY",
+      "county": "Union",
+      "nearest_beacon_miles": 0.1,
+      "beacons_within_10_miles": 4
+    },
+    {
+      "name": "Uniontown",
+      "state": "KY",
+      "county": "Union",
+      "nearest_beacon_miles": 6.4,
+      "beacons_within_10_miles": 3
+    },
+    {
+      "name": "Sturgis",
+      "state": "KY",
+      "county": "Union",
+      "nearest_beacon_miles": 0.4,
+      "beacons_within_10_miles": 2
+    },
+    {
+      "name": "Carmi",
+      "state": "IL",
+      "county": "White",
+      "nearest_beacon_miles": 0.1,
+      "beacons_within_10_miles": 3
+    },
+    {
+      "name": "Norris City",
+      "state": "IL",
+      "county": "White",
+      "nearest_beacon_miles": 1.1,
+      "beacons_within_10_miles": 1
+    },
+    {
+      "name": "Enfield",
+      "state": "IL",
+      "county": "White",
+      "nearest_beacon_miles": 9.3,
+      "beacons_within_10_miles": 4
+    },
+    {
+      "name": "Crossville",
+      "state": "IL",
+      "county": "White",
+      "nearest_beacon_miles": 7.1,
+      "beacons_within_10_miles": 6
+    },
+    {
+      "name": "Mount Carmel",
+      "state": "IL",
+      "county": "Wabash",
+      "nearest_beacon_miles": 0.1,
+      "beacons_within_10_miles": 3
+    },
+    {
+      "name": "Grayville",
+      "state": "IL",
+      "county": "Edwards",
+      "nearest_beacon_miles": 0.2,
+      "beacons_within_10_miles": 3
+    },
+    {
+      "name": "Shawneetown",
+      "state": "IL",
+      "county": "Gallatin",
+      "nearest_beacon_miles": 0.1,
+      "beacons_within_10_miles": 4
+    },
+    {
+      "name": "Equality",
+      "state": "IL",
+      "county": "Gallatin",
+      "nearest_beacon_miles": 6.5,
+      "beacons_within_10_miles": 4
+    },
+    {
+      "name": "Ridgway",
+      "state": "IL",
+      "county": "Gallatin",
+      "nearest_beacon_miles": 0.3,
+      "beacons_within_10_miles": 4
+    }
+  ]
+}

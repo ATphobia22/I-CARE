@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Runtime data — never commit a database or a real secret
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.local
+
+# Tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.dmypy.json
+dmypy.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Docker build context extras (also in .dockerignore)
+icare-data/

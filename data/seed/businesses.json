@@ -1,0 +1,214 @@
+{
+  "provenance": {
+    "source": "iCARE family version index.html, November 2026 snapshot",
+    "as_of": "2026-11",
+    "source_url": null
+  },
+  "count": 12,
+  "rows": [
+    {
+      "name": "McKim's IGA",
+      "kind": "Grocery store",
+      "outlook": "positive",
+      "location": "Mount Vernon, IN",
+      "offers": "A full-service hometown grocery on Main Street: fresh food, meat, produce and household staples — the everyday goods a family cannot substitute. It is the kind of store where a weekly shop can be done without leaving town.",
+      "verdict": "Positive",
+      "avg_score": 77,
+      "lighthouse_score": 78,
+      "dimensions": {
+        "financial": 78,
+        "psychological": 80,
+        "physical": 82,
+        "vocational": 72,
+        "spiritual": 74
+      }
+    },
+    {
+      "name": "Ruler Foods",
+      "kind": "Discount grocery store",
+      "outlook": "positive",
+      "location": "Princeton, IN",
+      "offers": "A discount grocery on Princeton's west side: staple foods and household goods priced for tight budgets — the store a family chooses when every dollar of the food budget has a job.",
+      "verdict": "Positive",
+      "avg_score": 72,
+      "lighthouse_score": 62,
+      "dimensions": {
+        "financial": 84,
+        "psychological": 70,
+        "physical": 74,
+        "vocational": 64,
+        "spiritual": 66
+      }
+    },
+    {
+      "name": "Carmi's Main Street Cafe",
+      "kind": "Café / diner",
+      "outlook": "positive",
+      "location": "Carmi, IL",
+      "offers": "A Main Street café in Carmi: cooked meals, coffee and a table to sit at — food plus the thing a pantry cannot give, a public living room where the town can see itself.",
+      "verdict": "Positive",
+      "avg_score": 73,
+      "lighthouse_score": 84,
+      "dimensions": {
+        "financial": 66,
+        "psychological": 86,
+        "physical": 68,
+        "vocational": 66,
+        "spiritual": 78
+      }
+    },
+    {
+      "name": "J.L. Hirsch Company",
+      "kind": "General merchandise store",
+      "outlook": "positive",
+      "location": "Poseyville, IN",
+      "offers": "A Main Street general store for north Posey County: the practical miscellany of small-town life — household goods, seasonal needs, gifts and basics — in a town small enough that one good store is infrastructure.",
+      "verdict": "Positive",
+      "avg_score": 70,
+      "lighthouse_score": 72,
+      "dimensions": {
+        "financial": 72,
+        "psychological": 74,
+        "physical": 64,
+        "vocational": 68,
+        "spiritual": 70
+      }
+    },
+    {
+      "name": "Bud's Hardware Store",
+      "kind": "Hardware / trade supply",
+      "outlook": "positive",
+      "location": "Mount Vernon, IN",
+      "offers": "A Main Street hardware store: tools, parts and — most valuable — counter advice. The place that makes a repair possible today instead of after a drive and a week of waiting.",
+      "verdict": "Positive",
+      "avg_score": 74,
+      "lighthouse_score": 74,
+      "dimensions": {
+        "financial": 70,
+        "psychological": 76,
+        "physical": 72,
+        "vocational": 82,
+        "spiritual": 68
+      }
+    },
+    {
+      "name": "Posey Lanes",
+      "kind": "Family recreation — bowling",
+      "outlook": "positive",
+      "location": "Mount Vernon, IN",
+      "offers": "A bowling alley for Posey County: lanes, leagues and parties — one of the few indoor places where the whole town, all ages, can play together in any weather.",
+      "verdict": "Positive",
+      "avg_score": 69,
+      "lighthouse_score": 76,
+      "dimensions": {
+        "financial": 64,
+        "psychological": 82,
+        "physical": 70,
+        "vocational": 60,
+        "spiritual": 70
+      }
+    },
+    {
+      "name": "Roadhouse Liquor",
+      "kind": "Liquor store",
+      "outlook": "negative",
+      "location": "Mount Vernon, IN",
+      "offers": "An off-licence liquor store on W 3rd Street: spirits, wine and beer to take away, sold to adults. Its whole offer is alcohol, conveniently and without ceremony.",
+      "verdict": "Negative",
+      "avg_score": 35,
+      "lighthouse_score": 18,
+      "dimensions": {
+        "financial": 34,
+        "psychological": 30,
+        "physical": 26,
+        "vocational": 52,
+        "spiritual": 32
+      }
+    },
+    {
+      "name": "One Love Distribution (All The Smoke)",
+      "kind": "Smoke / vape shop",
+      "outlook": "negative",
+      "location": "Mount Vernon, IN",
+      "offers": "A smoke and vape shop on E 4th Street: vaping devices and liquids, smoking accessories and related products, sold to adults.",
+      "verdict": "Negative",
+      "avg_score": 37,
+      "lighthouse_score": 16,
+      "dimensions": {
+        "financial": 38,
+        "psychological": 34,
+        "physical": 28,
+        "vocational": 50,
+        "spiritual": 36
+      }
+    },
+    {
+      "name": "Bally's Evansville Casino & Hotel",
+      "kind": "Casino / gambling",
+      "outlook": "negative",
+      "location": "Evansville, IN",
+      "offers": "The Tri-State's casino on the Evansville riverfront: slot machines and table games, a hotel, restaurants and events — entertainment built on games of chance where the house edge is the business model.",
+      "verdict": "Negative",
+      "avg_score": 40,
+      "lighthouse_score": 24,
+      "dimensions": {
+        "financial": 28,
+        "psychological": 30,
+        "physical": 44,
+        "vocational": 66,
+        "spiritual": 30
+      }
+    },
+    {
+      "name": "Advance America",
+      "kind": "Payday / high-cost lending",
+      "outlook": "negative",
+      "location": "Evansville, IN",
+      "offers": "A payday and short-term lending store on Covert Avenue: small, fast cash advances and instalment loans for people whose bank account cannot stretch to payday.",
+      "verdict": "Negative",
+      "avg_score": 31,
+      "lighthouse_score": 10,
+      "dimensions": {
+        "financial": 16,
+        "psychological": 26,
+        "physical": 40,
+        "vocational": 48,
+        "spiritual": 24
+      }
+    },
+    {
+      "name": "Beverage Barn",
+      "kind": "Liquor store — drive-through format",
+      "outlook": "negative",
+      "location": "Henderson, KY",
+      "offers": "A beverage and liquor store on S Green Street in Henderson: alcohol sold in a convenience format built for speed — in, out, and drinking sooner.",
+      "verdict": "Negative",
+      "avg_score": 36,
+      "lighthouse_score": 16,
+      "dimensions": {
+        "financial": 36,
+        "psychological": 32,
+        "physical": 28,
+        "vocational": 50,
+        "spiritual": 34
+      }
+    },
+    {
+      "name": "TNT Vape Shop",
+      "kind": "Vape shop",
+      "outlook": "negative",
+      "location": "Henderson, KY",
+      "offers": "A vape shop on Barret Boulevard in Henderson: devices, e-liquids and accessories for adult nicotine use, in the retail format that has spread fastest across the region's corridors.",
+      "verdict": "Negative",
+      "avg_score": 39,
+      "lighthouse_score": 15,
+      "dimensions": {
+        "financial": 40,
+        "psychological": 36,
+        "physical": 30,
+        "vocational": 50,
+        "spiritual": 38
+      }
+    }
+  ]
+}

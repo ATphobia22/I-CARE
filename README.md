@@ -44,3 +44,19 @@ Then open http://localhost:8000/
 
 Hours, eligibility, or a phone number: call 211 or the organization to
 confirm before you go. Emergency 911 · Crisis help 988 · Local help 211.
+
+## Full app (backend)
+
+The wired version of iCARE — a FastAPI backend + the same frontend with
+live Directory and Live sections — lives in this repo alongside the
+static Pages site above. It does **not** change the Pages site: the root
+`index.html` stays exactly as shared, and GitHub Pages keeps serving it.
+
+- Backend: `backend/` (FastAPI + SQLAlchemy, SQLite by default, Postgres via `DATABASE_URL`)
+- Frontend served by the backend: `frontend/` (the family page, extended with Directory + Live sections wired to `/api`)
+- Seed data: `data/seed/` — 61 beacons, 22 towns, 12 businesses, 17 grants, 9 counties, 6 cases, 7 proposals, 216 directory rows (202 verified / 14 unverified, flagged as such)
+- Runbook: `docs/FULL-APP-README.md` (full setup, migrations, seed, tests, Docker, verify-live checklist) and `BUILD_REPORT.md` for the build, tests, and verification
+- Run it: `docker compose up` or `alembic upgrade head && python scripts/seed.py && uvicorn backend.app.main:app` — see `docs/` for the full steps, health checks, and backup procedure
+
+The backend cannot run on GitHub Pages (static-only); it runs locally
+or on a Docker host.
